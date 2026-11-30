@@ -2,6 +2,8 @@
 
 Let $F(X)=X^8-X^7-X^6+X^5+X^3+X^2-1$. For every sufficiently large prime $p$, the signed polynomial $F(X^p)$ is irreducible of degree $8p$. Two of its multiplicatively independent roots have individual degrees $8p$ and joint degree $8p^2$. Their field-degree ratio is exactly $1/8$. Thus the same bound is attained along an infinite sequence on which the degrees of **both algebraic numbers** grow. [Octic generators and their independence](ExactEight.md)
 
+For this particular octic, the conclusion extends to every positive integer exponent. The argument below applies to any fixed pair of independent algebraic units. [All exponents for the octic](RadicalLifts.md)
+
 ## Prime radicals preserve the ratio of a fixed pair
 
 Let $a,b$ be multiplicatively independent algebraic units and $E=\mathbb Q(a,b)$. For all sufficiently large primes $p$ and any choices of $A^p=a$ and $B^p=b$, we have
