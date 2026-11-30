@@ -10,6 +10,7 @@ At degree eight, two multiplicatively independent roots of the same signed polyn
 | 7 | $1/6$ | [Sextic units and the septic classification](ExactDegreeSeven.md) |
 | 8 | $1/8$ | [Two conjugate octic generators](ExactEight.md) |
 | 9 | $1/8$ | [Classification of degree-nine fields](ExactNine.md) |
+| 10 | $1/8$ | [Classification of degree-nine and degree-ten fields](ExactTen.md) |
 
 For the degree-eight example, take a real root $a$ of $X^8-X^7-X^6+X^5+X^3+X^2-1$ in $(0.74,0.75)$. The rational polynomial $g(X)=(-X^6+2X^4-X^3-X^2-X-1)/2$ exchanges $a$ with a second real root. The two roots have different absolute values, and their product has absolute value strictly between 0 and 1. Applying the field involution to a proposed multiplicative relation forces both exponents to vanish. [Exact arithmetic certificate](check_octic.py)
 
