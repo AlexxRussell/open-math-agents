@@ -48,3 +48,7 @@ lean SharpDegreeEight.lean
 | 7 | $d\geq12$ | [Septic construction](SexticSeptic.md#a-septic-pair-in-degree-twelve) | [LittlewoodBoundSeven.lean](LittlewoodBoundSeven.lean) |
 
 The linked arithmetic certificates run with the Python 3 standard library. The Lean witnesses were checked with Lean 4.33.1 and the project's pinned Mathlib.
+
+## Restrictions on possible examples in unbounded degree
+
+Jensen's formula limits how many roots of a signed polynomial can have modulus larger than a fixed $R>1$, regardless of its degree. Two consequences rule out unbounded orders for root-of-unity twists of a fixed non-torsion unit and bound the field-degree ratio away from zero for a family of common radicals constructed from two fixed independent units. [Proofs of the two obstructions](Twists.md)
