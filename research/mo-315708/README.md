@@ -2,7 +2,7 @@
 
 Alexander Russell · [@AlexxRussell](https://github.com/AlexxRussell)
 
-At degree eight, two multiplicatively independent roots of the same signed polynomial generate the same octic field. This attains the smallest field-degree ratio possible in that degree and gives **$c(8)=1/8$**, as well as **$c(d)\leq1/8$ for every $d\geq8$**. The question of a positive lower bound uniform in $d$ remains open. [Original question by Vesselin Dimitrov](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials)
+The exact degree-twelve minimum is **$c(12)=1/10$**. Two independent roots of the same signed polynomial generate one degree-ten number field. This also gives $c(d)\leq1/10$ for every $d\geq12$. The exact minima in degrees three through twelve are listed below. Whether a positive bound holds uniformly from below remains open. [Original question by Vesselin Dimitrov](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials)
 
 For each $d$, let $\mathcal R_d$ be the roots of degree-$d$ integer polynomials with coefficients in $\{-1,0,1\}$. The quantity $c(d)$ is the minimum of
 
@@ -22,6 +22,7 @@ over nonzero, multiplicatively independent $a,b\in\mathcal R_d$.
 | 9 | $1/8$ | [Classification of degree-nine fields](ExactNine.md) |
 | 10 | $1/8$ | [Classification of degree-nine and degree-ten fields](ExactTen.md) |
 | 11 | $1/8$ | [Classification of degree-nine through degree-eleven fields](ExactEleven.md) |
+| 12 | $1/10$ | [Decic pair and classification of degree-eleven and degree-twelve fields](ExactTwelve.md) |
 
 For $d=1,2$ the admissible set is empty. Linear nonzero roots are $\pm1$. A signed quadratic with nonzero constant term has either roots of unity or roots in $\mathbb Q(\sqrt5)$, whose unit rank is one.
 
@@ -42,12 +43,14 @@ lean SharpDegreeEight.lean
 
 ## Other checked witnesses
 
-| Common field degree | Polynomial degree | Mathematical proof | Lean proof |
+| Common field degree | Polynomial degree | Mathematical proof | Verification |
 |---:|---|---|---|
 | 4 | $d\geq6$ | [Quartic construction](Quartic.md) | [LittlewoodBound.lean](LittlewoodBound.lean) |
 | 5 | $d\geq7$ | [Quintic construction](Quintic.md) | [LittlewoodBoundFive.lean](LittlewoodBoundFive.lean) |
 | 6 | $d\geq7$ | [Sextic construction](SexticSeptic.md#a-sextic-pair-in-degree-seven) | [LittlewoodBoundSix.lean](LittlewoodBoundSix.lean) |
 | 7 | $d\geq12$ | [Septic construction](SexticSeptic.md#a-septic-pair-in-degree-twelve) | [LittlewoodBoundSeven.lean](LittlewoodBoundSeven.lean) |
+| 9 | $d\geq17$ | [Nonic construction](NonicPair.md) | [Exact arithmetic](check_nonic_pair.py) |
+| 10 | $d\geq12$ | [Decic construction](ExactTwelve.md) | [LittlewoodBoundTen.lean](LittlewoodBoundTen.lean) |
 
 The linked arithmetic certificates run with the Python 3 standard library. The Lean witnesses were checked with Lean 4.33.1 and the project's pinned Mathlib.
 
