@@ -2,7 +2,7 @@
 
 Alexander Russell · [@AlexxRussell](https://github.com/AlexxRussell)
 
-The exact degree-twelve minimum is **$c(12)=1/10$**. Two independent roots of the same signed polynomial generate one degree-ten number field. This also gives $c(d)\leq1/10$ for every $d\geq12$. The exact minima in degrees three through twelve are listed below. Whether a positive bound holds uniformly from below remains open. [Original question by Vesselin Dimitrov](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials)
+The exact minima include **$c(12)=1/10$** and **$c(13)=1/12$**. In each case two independent roots of the same signed polynomial generate a common field, of degrees ten and twelve respectively. In particular, $c(d)\leq1/12$ for every $d\geq13$. The question of a positive uniform lower bound remains open. [Original question by Vesselin Dimitrov](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials)
 
 For each $d$, let $\mathcal R_d$ be the roots of degree-$d$ integer polynomials with coefficients in $\{-1,0,1\}$. The quantity $c(d)$ is the minimum of
 
@@ -23,6 +23,7 @@ over nonzero, multiplicatively independent $a,b\in\mathcal R_d$.
 | 10 | $1/8$ | [Classification of degree-nine and degree-ten fields](ExactTen.md) |
 | 11 | $1/8$ | [Classification of degree-nine through degree-eleven fields](ExactEleven.md) |
 | 12 | $1/10$ | [Decic pair and classification of degree-eleven and degree-twelve fields](ExactTwelve.md) |
+| 13 | $1/12$ | [Degree-twelve pair and classification of degree-thirteen fields](ExactThirteen.md) |
 
 For $d=1,2$ the admissible set is empty. Linear nonzero roots are $\pm1$. A signed quadratic with nonzero constant term has either roots of unity or roots in $\mathbb Q(\sqrt5)$, whose unit rank is one.
 
@@ -51,9 +52,13 @@ lean SharpDegreeEight.lean
 | 7 | $d\geq12$ | [Septic construction](SexticSeptic.md#a-septic-pair-in-degree-twelve) | [LittlewoodBoundSeven.lean](LittlewoodBoundSeven.lean) |
 | 9 | $d\geq17$ | [Nonic construction](NonicPair.md) | [Exact arithmetic](check_nonic_pair.py) |
 | 10 | $d\geq12$ | [Decic construction](ExactTwelve.md) | [LittlewoodBoundTen.lean](LittlewoodBoundTen.lean) |
+| 12 | $d\geq13$ | [Conjugate degree-twelve units](ExactThirteen.md) | [LittlewoodBoundTwelve.lean](LittlewoodBoundTwelve.lean) |
+| 12 | $d\geq17$ | [Units with different minimal polynomials](DegreeTwelvePair.md) | [Exact arithmetic](check_degree_twelve_pair.py) |
 
 The linked arithmetic certificates run with the Python 3 standard library. The Lean witnesses were checked with Lean 4.33.1 and the project's pinned Mathlib.
 
 ## Restrictions on possible examples in unbounded degree
 
 Jensen's formula limits how many roots of a signed polynomial can have modulus larger than a fixed $R>1$, regardless of its degree. Two consequences rule out unbounded orders for root-of-unity twists of a fixed non-torsion unit and bound the field-degree ratio away from zero for a family of common radicals constructed from two fixed independent units. [Proofs of the two obstructions](Twists.md)
+
+An estimate for the height of a signed root depends only on its algebraic degree. Combined with the Amoroso–David product-height theorem, it proves there are only finitely many independent signed-root pairs generating the same field. It also gives finiteness when the two relative degrees in the joint field are both bounded. [Height inequality and finiteness proof](SignedFactorHeight.md)

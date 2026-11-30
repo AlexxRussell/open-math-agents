@@ -68,3 +68,7 @@ Run the exact checks with the Python standard library from the directory contain
     python3 check_exact_twelve.py
 
 [Degree-twelve certificate](check_exact_twelve.py) · [Degree-nine routines](check_exact_nine.py) · [Degree-ten routines](check_exact_ten.py) · [Degree-eleven routines](check_exact_eleven.py)
+
+## Lifts of every positive exponent
+
+The unconditional PARI/GP unit-group certificate shows that the two coordinate vectors in the free part of the unit group have two-by-two minors with greatest common divisor one. Hence their reductions are independent modulo every prime. Any element of the field whose power is a unit is itself a unit by the valuations at finite primes. In particular, no nontrivial squarefree product of the pair, or its negative, is a square, since passing to the free unit group removes the sign. Szechtman’s Theorem C therefore gives $[K(A,B):K]=mn$ for any choices $A^m=a$, $B^n=b$, with $m,n\geq1$. Each individual extension over $K$ has its full degree by the tower law. Substitution in the displayed signed source polynomial produces signed polynomials for all these lifts; their degree ratio equals the ratio of the original pair. [Unconditional unit computation](check_conjugate_units.gp) · [Szechtman’s Theorem C](https://arxiv.org/pdf/2006.07951#page=3)
