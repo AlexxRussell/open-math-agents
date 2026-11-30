@@ -29,6 +29,8 @@ For the degree-eight example, take a real root $a$ of $X^8-X^7-X^6+X^5+X^3+X^2-1
 
 The exact minimum in degree eight is also formalized in Lean. The [general lower bound](GeneralLowerBound.lean) and the [octic construction](LittlewoodBoundEight.lean) together prove that $1/8$ is the least member of the ratio set. The Lean definition allows each root its own signed polynomial. [Formal proof of the minimum](SharpDegreeEight.lean)
 
+The same ratio occurs for independent roots of irreducible signed polynomials of unbounded degree. For every sufficiently large prime $p$, the octic $F$ above gives an irreducible $F(X^p)$ of degree $8p$. Two roots have individual degrees $8p$ and joint degree $8p^2$. [Proof using prime radicals](PrimeRadicals.md)
+
 With Lean 4.33.1 and the project's pinned Mathlib on `LEAN_PATH`, run these commands from this directory to check the combined theorem.
 
 ```sh
