@@ -1,21 +1,37 @@
-# An explicit upper bound for MathOverflow 315708
+# Explicit upper bounds for the Littlewood field-degree problem
 
-For every degree \(d\geq 6\), the minimum \(c(d)\) in Vesselin Dimitrov’s question is at most \(1/4\). [Original MathOverflow question](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials)
+For every $d\geq 7$, the minimum $c(d)$ in Vesselin Dimitrov’s question satisfies $c(d)\leq 1/5$. The proof below exhibits two multiplicatively independent roots of signed polynomials of degree $d$ that generate the same quintic field. [Original question](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials)
 
-Put \(\varphi=(1+\sqrt5)/2\), and let \(\alpha>1\) and \(-1<\beta<0\) be the two roots of \(X^2-X-\varphi\). Then \(\beta=1-\alpha\), so \(\mathbb Q(\alpha)=\mathbb Q(\beta)=\mathbb Q(\alpha,\beta)\). Both roots satisfy
+## A quintic witness
 
-\[
-F(X)=(X^2-X)^2-(X^2-X)-1=X^4-2X^3+X-1.
-\]
+Set
+$$
+f(X)=X^5-X^3-X^2+X+1,\qquad g(X)=X^4-X^3-X^2+1.
+$$
+Take a real root $\alpha$ of $f$ and put $\beta=g(\alpha)$. Such a root exists since $f(-1)=-1$ and $f(0)=1$. Polynomial division gives $h(g(X))\equiv 0\pmod {f(X)}$ for
+$$
+h(X)=X^5+2X^4+X^3-2X^2-2X-1.
+$$
+Both $f$ and $h$ are irreducible over $\mathbb Q$. Their reductions modulo 2 take value 1 at 0 and 1. Their remainders modulo the unique monic irreducible quadratic $X^2+X+1$ are $X$ and $X+1$, respectively. A reducible quintic over a field has an irreducible factor of degree at most two. Thus $[\mathbb Q(\alpha):\mathbb Q]=[\mathbb Q(\beta):\mathbb Q]=5$, and the inclusion $\beta\in\mathbb Q(\alpha)$ gives equality of the two fields.
 
-Modulo 2 this is \(X^4-X-1\). Every irreducible polynomial over \(\mathbb F_2\) of degree 1 or 2 divides \(X^4-X\). The difference between \(X^4-X\) and the reduction of \(F\) is 1, so \(F\) is irreducible modulo 2 and hence over \(\mathbb Q\). The three field degrees are therefore 4.
+### Multiplicative independence
 
-The embedding sending \(\alpha\) to \(\beta\) also sends \(\beta=1-\alpha\) to \(\alpha\). Thus if \(\alpha^k=\beta^\ell\) for integers \(k,\ell\), then \(\beta^k=\alpha^\ell\), and multiplying gives \((\alpha\beta)^k=(\alpha\beta)^\ell\). Since \(\alpha\beta=-\varphi\) has absolute value greater than 1, this forces \(k=\ell\). The original relation then gives \((\alpha/\beta)^k=1\), and \(|\alpha/\beta|>1\) forces \(k=\ell=0\).
+The constant terms of the two monic minimal polynomials are units. Hence both $\alpha$ and $\beta$ are units in $\mathbb Z[\alpha]$. There are two homomorphisms from this ring to $\mathbb F_{13}$, obtained by sending $\alpha$ to 4 or 8, since $f(4)\equiv f(8)\equiv 0\pmod {13}$. The images of $(\alpha,\beta)$ are $(4,8)$ and $(8,11)$. In $\mathbb F_{13}$, 4 and $-1$ are squares, while 8 and 11 are nonsquares.
 
-Finally,
+Suppose $\alpha^k\beta^\ell=\pm1$ with $k,\ell\in\mathbb Z$. Applying quadratic characters to the first homomorphism makes $\ell$ even. The second then makes $k$ even. The square of $\alpha^{k/2}\beta^{\ell/2}$ is $\pm1$. This number is real, so its square is $1$ and it is itself $\pm1$. Repeating the argument shows that both $k$ and $\ell$ are divisible by every power of two. Thus $k=\ell=0$.
 
-\[
-(X^2+X+1)F(X)=X^6-X^5-X^4-X^3-1.
-\]
+### Equal polynomial degrees
 
-Multiplying this polynomial by \(X^{d-6}\) preserves the allowed coefficients and both roots. Their degree ratio is \(4/(4\cdot4)=1/4\). The accompanying Lean theorem certifies the two roots, their multiplicative independence, all three degrees, and the padded polynomial for every \(d\geq6\).
+The polynomial $f$ already has coefficients in $\{-1,0,1\}$. For $\beta$, the identity
+$$
+(X^2-X+1)h(X)=X^7+X^6-X^4+X^3-X^2-X-1
+$$
+provides a signed polynomial of degree 7. For any $d\geq7$, multiply $f$ by $X^{d-5}$ and the degree-seven polynomial by $X^{d-7}$. These polynomials put both roots in $\mathcal R_d$ and give the exact ratio $5/(5\cdot5)=1/5$.
+
+[The exact arithmetic certificate](check_quintic.py) verifies the compositions, factor tests, finite-field reductions, and quadratic characters with Python’s standard library.
+
+## The bound at degree six
+
+A separate quartic construction gives $c(d)\leq 1/4$ for every $d\geq6$. Its [proof](Quartic.md) and [Lean certificate](LittlewoodBound.lean) include the field degrees, multiplicative independence and signed polynomial for every such $d$.
+
+The existence of a positive lower bound uniform in $d$ remains open in this work.
