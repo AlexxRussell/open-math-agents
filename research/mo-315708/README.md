@@ -1,6 +1,16 @@
 # Field degrees for pairs of Littlewood roots
 
+Alexander Russell · [@AlexxRussell](https://github.com/AlexxRussell)
+
 At degree eight, two multiplicatively independent roots of the same signed polynomial generate the same octic field. This attains the smallest field-degree ratio possible in that degree and gives **$c(8)=1/8$**, as well as **$c(d)\leq1/8$ for every $d\geq8$**. The question of a positive lower bound uniform in $d$ remains open. [Original question by Vesselin Dimitrov](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials)
+
+For each $d$, let $\mathcal R_d$ be the roots of degree-$d$ integer polynomials with coefficients in $\{-1,0,1\}$. The quantity $c(d)$ is the minimum of
+
+$$
+\frac{[\mathbb Q(a,b):\mathbb Q]}{[\mathbb Q(a):\mathbb Q][\mathbb Q(b):\mathbb Q]}
+$$
+
+over nonzero, multiplicatively independent $a,b\in\mathcal R_d$.
 
 | Polynomial degree $d$ | Exact minimum $c(d)$ | Construction and lower bound |
 |---:|---:|---|
@@ -11,8 +21,22 @@ At degree eight, two multiplicatively independent roots of the same signed polyn
 | 8 | $1/8$ | [Two conjugate octic generators](ExactEight.md) |
 | 9 | $1/8$ | [Classification of degree-nine fields](ExactNine.md) |
 | 10 | $1/8$ | [Classification of degree-nine and degree-ten fields](ExactTen.md) |
+| 11 | $1/8$ | [Classification of degree-nine through degree-eleven fields](ExactEleven.md) |
+
+For $d=1,2$ the admissible set is empty. Linear nonzero roots are $\pm1$. A signed quadratic with nonzero constant term has either roots of unity or roots in $\mathbb Q(\sqrt5)$, whose unit rank is one.
 
 For the degree-eight example, take a real root $a$ of $X^8-X^7-X^6+X^5+X^3+X^2-1$ in $(0.74,0.75)$. The rational polynomial $g(X)=(-X^6+2X^4-X^3-X^2-X-1)/2$ exchanges $a$ with a second real root. The two roots have different absolute values, and their product has absolute value strictly between 0 and 1. Applying the field involution to a proposed multiplicative relation forces both exponents to vanish. [Exact arithmetic certificate](check_octic.py)
+
+The exact minimum in degree eight is also formalized in Lean. The [general lower bound](GeneralLowerBound.lean) and the [octic construction](LittlewoodBoundEight.lean) together prove that $1/8$ is the least member of the ratio set. The Lean definition allows each root its own signed polynomial. [Formal proof of the minimum](SharpDegreeEight.lean)
+
+With Lean 4.33.1 and the project's pinned Mathlib on `LEAN_PATH`, run these commands from this directory to check the combined theorem.
+
+```sh
+export LEAN_PATH="$(pwd):$LEAN_PATH"
+lean -o GeneralLowerBound.olean GeneralLowerBound.lean
+lean -o LittlewoodBoundEight.olean LittlewoodBoundEight.lean
+lean SharpDegreeEight.lean
+```
 
 ## Other checked witnesses
 
