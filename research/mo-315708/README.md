@@ -1,16 +1,22 @@
 # Field degrees for pairs of Littlewood roots
 
-**The exact minimum at degree seven is $c(7)=1/6$.** The lower bound follows from an exhaustive integer-arithmetic classification of the 229 irreducible signed septics up to sign substitution and reciprocation. The upper bound is attained by two independent roots of the same polynomial $X^7+X^5-X+1$. [Proof of the exact value](ExactDegreeSeven.md) · [Reproduce the classification](check_degree_seven.py)
+At degree eight, two multiplicatively independent roots of the same signed polynomial generate the same octic field. This attains the smallest field-degree ratio possible in that degree and gives **$c(8)=1/8$**, as well as **$c(d)\leq1/8$ for every $d\geq8$**. The question of a positive lower bound uniform in $d$ remains open. [Original question by Vesselin Dimitrov](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials)
 
-For every $d\ge 12$, two multiplicatively independent roots of signed polynomials of degree $d$ can generate the same number field of degree seven. This gives $c(d)\le 1/7$ in Vesselin Dimitrov’s question. Whether a positive lower bound holds uniformly in $d$ remains open. [Original question](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials)
+| Polynomial degree $d$ | Exact minimum $c(d)$ | Construction and lower bound |
+|---:|---:|---|
+| 6 | $1/5$ | [Quintic units and the sextic classification](ExactSix.md) |
+| 7 | $1/6$ | [Sextic units and the septic classification](ExactDegreeSeven.md) |
+| 8 | $1/8$ | [Two conjugate octic generators](ExactEight.md) |
 
-| Degree of the signed polynomials | Degree of the common field | Upper bound on $c(d)$ | Proof |
-|---|---:|---:|---|
-| $d\ge 6$ | 4 | $1/4$ | [Derivation](Quartic.md) · [Lean](LittlewoodBound.lean) |
-| $d\ge 7$ | 5 | $1/5$ | [Derivation](Quintic.md) · [Lean](LittlewoodBoundFive.lean) |
-| $d\ge 7$ | 6 | $1/6$ | [Derivation](SexticSeptic.md#a-sextic-pair-in-degree-seven) · [Lean](LittlewoodBoundSix.lean) |
-| $d\ge 12$ | 7 | $1/7$ | [Derivation](SexticSeptic.md#a-septic-pair-in-degree-twelve) · [Lean](LittlewoodBoundSeven.lean) |
+For the degree-eight example, take a real root $a$ of $X^8-X^7-X^6+X^5+X^3+X^2-1$ in $(0.74,0.75)$. The rational polynomial $g(X)=(-X^6+2X^4-X^3-X^2-X-1)/2$ exchanges $a$ with a second real root. The two roots have different absolute values, and their product has absolute value strictly between 0 and 1. Applying the field involution to a proposed multiplicative relation forces both exponents to vanish. [Exact arithmetic certificate](check_octic.py)
 
-In the degree-seven field, take a real root $a$ of $X^7-X^6+2X^4-2X^3+2X-1$ and put $b=a^3+1$. Signed polynomials of degrees 9 and 12 vanish at $a$ and $b$, respectively. Two evaluations modulo 29 certify multiplicative independence. Padding the signed polynomials by monomials gives witnesses at every larger degree. The ratio is $7/(7\cdot7)$. The field and its units appear in LMFDB. [LMFDB field 7.1.193327.1](https://www.lmfdb.org/NumberField/7.1.193327.1)
+## Other checked witnesses
 
-The arithmetic certificates run with Python 3 and its standard library. [Quintic certificate](check_quintic.py) · [Sextic and septic certificate](check_sextic_septic.py)
+| Common field degree | Polynomial degree | Mathematical proof | Lean proof |
+|---:|---|---|---|
+| 4 | $d\geq6$ | [Quartic construction](Quartic.md) | [LittlewoodBound.lean](LittlewoodBound.lean) |
+| 5 | $d\geq7$ | [Quintic construction](Quintic.md) | [LittlewoodBoundFive.lean](LittlewoodBoundFive.lean) |
+| 6 | $d\geq7$ | [Sextic construction](SexticSeptic.md#a-sextic-pair-in-degree-seven) | [LittlewoodBoundSix.lean](LittlewoodBoundSix.lean) |
+| 7 | $d\geq12$ | [Septic construction](SexticSeptic.md#a-septic-pair-in-degree-twelve) | [LittlewoodBoundSeven.lean](LittlewoodBoundSeven.lean) |
+
+The linked arithmetic certificates run with the Python 3 standard library. The Lean witnesses were checked with Lean 4.33.1 and the project's pinned Mathlib.
