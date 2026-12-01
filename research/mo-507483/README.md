@@ -1,6 +1,8 @@
 # Bounds for Jatpil’s reciprocal-exponent sums
 
-[UniformBound.md](UniformBound.md) proves that the absolute value of the sum stays below 10 throughout the unit interval for every degree. This is a written analytic proof, starting from the oscillatory integral proposed by F. Jatpil. [Original question](https://mathoverflow.net/questions/507483)
+For every degree, the absolute value of Jatpil’s reciprocal-exponent sum is at most 1 on the unit interval. Equality holds at both endpoints. The proof treats arbitrary positive real pole rates through a finite-dimensional Hankel operator and its ordered eigenvalues. [All-degree proof](SharpBound.md) · [Original question](https://mathoverflow.net/questions/507483)
+
+An earlier argument gives a uniform bound of 10 from the oscillatory integral suggested by Jatpil. [Integral proof](UniformBound.md)
 
 [FiniteExtensions.lean](FiniteExtensions.lean) proves the sharper bound of 1 at degrees 5 and 6. It uses the exact function from the project statement contributed by zarnab222-dev. The source theorem there covers degrees 0 through 4. [Project statement](../../statements/mo-507483.lean)
 
@@ -24,4 +26,4 @@ lake env sh -ec '
 '
 ```
 
-The two printed axiom lists contain only `propext`, `Classical.choice` and `Quot.sound`. The sharp all-degree bound of 1 remains open in this work.
+The two printed axiom lists contain only `propext`, `Classical.choice` and `Quot.sound`. The all-degree proof is written mathematics. The Python file verifies the finite matrix identities on 96 examples with rational arithmetic and checks the reciprocal coefficients through degree 20. Run `python3 check_sharp_bound.py` from this directory.
