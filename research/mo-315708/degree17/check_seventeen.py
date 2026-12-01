@@ -1,5 +1,6 @@
 """Checkpointed exact arithmetic for new candidates at signed source degree 17."""
 
+from argparse import ArgumentParser
 from contextlib import ExitStack
 from itertools import combinations, groupby, islice
 from math import isqrt
@@ -8,22 +9,24 @@ from pathlib import Path
 from subprocess import PIPE, Popen
 import sys
 
-PREVIOUS = Path(environ.get('LTS_PREVIOUS_SIXTEEN', '../degree16')).resolve()
-sys.path.insert(0, str(PREVIOUS))
+RESEARCH = Path(__file__).resolve().parents[1]
+PREVIOUS = Path(environ.get('LTS_PREVIOUS_SIXTEEN', RESEARCH / 'degree16')).resolve()
+sys.path[:0] = [str(RESEARCH), str(RESEARCH / 'degree16')]
 
 from check_exact_ten import same_local_data, signed_square_relation
 from check_fifteen import BATCH, PRIMES, checkpoint_results, coefficients
 from check_sixteen import PARTITIONS, square_class_filter
 
 
-def fresh_candidates(degree, resources):
+def fresh_candidates(degree, resources, legacy_even):
     """Check old source inclusion and build a restartable fresh-candidate stream."""
     old_process = None
     if degree != 17:
         old_process = resources.enter_context(
             Popen([str(PREVIOUS / 'generate'), str(degree)], stdout=PIPE))
     old = old_process.stdout if old_process else iter(())
-    new_process = resources.enter_context(Popen(['./generate', str(degree)], stdout=PIPE))
+    mode = '13-original' if legacy_even else str(degree)
+    new_process = resources.enter_context(Popen(['./generate', mode], stdout=PIPE))
     earlier = next(old, None)
     count = 0
     for row in new_process.stdout:
@@ -41,14 +44,14 @@ def fresh_candidates(degree, resources):
     print(degree, 'total candidates', count, flush=True)
 
 
-def classify(degree, folder):
+def classify(degree, folder, legacy_even):
     candidates = irreducibles = 0
     with ExitStack() as resources:
         partitions = [
             resources.enter_context((folder / f'fields-{k:03}.txt').open('wb'))
             for k in range(PARTITIONS)
         ]
-        source = iter(fresh_candidates(degree, resources))
+        source = iter(fresh_candidates(degree, resources, legacy_even))
         for batch in range(2000):
             lines = list(islice(source, BATCH))
             if not lines:
@@ -109,9 +112,15 @@ def compare_fields(degree, folder):
 
 
 if __name__ == '__main__':
-    degree = int(sys.argv[1])
-    assert 13 <= degree <= 17
-    folder = Path(f'shards-{degree}')
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('degree', type=int, choices=range(13, 18))
+    parser.add_argument('--legacy-even', action='store_true',
+                        help='replay the original degree-13 stream for the parity correction')
+    args = parser.parse_args()
+    degree = args.degree
+    if args.legacy_even and degree != 13:
+        parser.error('--legacy-even is only used for degree 13')
+    folder = Path('shards-13-complete' if degree == 13 and not args.legacy_even else f'shards-{degree}')
     folder.mkdir(exist_ok=True)
-    classify(degree, folder)
+    classify(degree, folder, args.legacy_even)
     compare_fields(degree, folder)

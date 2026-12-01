@@ -1,6 +1,8 @@
-# The degree-seventeen classification
+# The exact minimum in degree seventeen
 
-**Correction of 1 December.** The existing certificate establishes $c(17)\leq1/12$. Its quartic cofactor lookup skipped odd values of the source at $1$ and $-1$ when enumerating degree-thirteen factors. The degree-thirteen counts below describe the covered candidates. The equality requires checking the missing cases. The degree-thirteen example gives the upper bound after multiplication by $X^4$. For the lower bound, let $r=[\mathbb Q(a):\mathbb Q]$ and $s=[\mathbb Q(b):\mathbb Q]$. The tower law gives a ratio at least $1/\gcd(r,s)$. A smaller ratio thus requires $r,s\ge13$, and distinct degrees in $\{13,14,15,16,17\}$ have gcd at most two. For $r=s$ with distinct generated fields the ratio is at least $2/r>1/12$. It remains to exclude independent generators of one common field of degree $13$ through $17$. [Original question](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials) · [Degree-thirteen example](../ExactThirteen.md)
+The minimum in Vesselin Dimitrov's question is **$c(17)=1/12$**. The degree-thirteen example gives the upper bound after multiplication by $X^4$. For the lower bound, let $r=[\mathbb Q(a):\mathbb Q]$ and $s=[\mathbb Q(b):\mathbb Q]$. The tower law gives a ratio at least $1/\gcd(r,s)$. A smaller ratio thus requires $r,s\ge13$, and distinct degrees in $\{13,14,15,16,17\}$ have gcd at most two. For $r=s$ with distinct generated fields the ratio is at least $2/r>1/12$. It remains to exclude independent generators of one common field of degree $13$ through $17$. [Original question](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials) · [Degree-thirteen example](../ExactThirteen.md)
+
+The corrected degree-thirteen enumeration includes odd values of the degree-seventeen source at $1$ and $-1$. It adds 39,593 candidate polynomials and 36,379 irreducibles. All twelve additional pairs surviving the field invariants have exact signed-square relations, which preserves the equality. [Correction and smaller replay](parity-correction/CumulativeAudit.md)
 
 ## Candidate polynomials
 
@@ -20,7 +22,7 @@ For distinct normalized representatives, isomorphic fields have the same discrim
 
 | Field degree | Representatives | Fresh representatives | Fresh irreducible representatives | Candidate pairs | Signed-square pairs | Other dependent pairs | Automorphism exceptions checked |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 13 | 649,457 | 83,476 | 67,157 | 20 | 20 | 0 | 0 |
+| 13 | 689,050 | 123,069 | 103,536 | 32 | 32 | 0 | 0 |
 | 14 | 1,710,724 | 289,274 | 245,670 | 81 | 41 | 40 | 5 |
 | 15 | 4,247,437 | 1,206,830 | 1,054,827 | 61 | 61 | 0 | 0 |
 | 16 | 9,164,215 | 3,435,348 | 3,033,304 | 78 | 49 | 29 | 6 |
@@ -32,10 +34,10 @@ A signed-square pair has a representative root equal to $\pm a^2$ or $\pm a^{-2}
 
 The computation uses a C++17 compiler, Python 3, PARI/GP, and the data from the degree-sixteen computation. Run the [degree-sixteen reproduction](../degree16/ExactSixteen.md#reproduction) first. Set `LTS_PREVIOUS_SIXTEEN` if its completed checkpoint directory is outside the sibling path `../degree16`. Set `LTS_PARI_GP` to the GP executable if necessary. The commands below run in the directory containing this note.
 
-    export PYTHONPATH="..:../degree16"
     c++ -std=c++17 -O3 -o generate generate.cpp
     c++ -std=c++17 -O3 -o automorphism_sieve automorphism_sieve.cpp
-    for d in 13 14 15 16 17; do
+    python3 check_seventeen.py 13 > screen13-complete.log
+    for d in 14 15 16 17; do
         python3 check_seventeen.py "$d" > "screen$d.log"
     done
     for d in 14 15 16; do
@@ -44,4 +46,4 @@ The computation uses a C++17 compiler, Python 3, PARI/GP, and the data from the 
     python3 check_extra.py 13 14 15 16 17
     python3 check_sample.py 13 14 15 16 17
 
-The first Python script saves checked batches and verifies source digests before reusing them. The identity checker uses integer arithmetic and the accompanying `extra13.json` through `extra17.json` data. The sample checker independently recomputes signed multiples and discriminants with a separate exact algorithm. [Checkpoint instructions](restart.txt) · [Source enumerator](generate.cpp) · [Field screen](check_seventeen.py) · [Automorphism sieve](automorphism_sieve.cpp) · [Power identities](check_extra.py)
+The field screen saves checked batches and verifies their input digests before reusing them. Degree thirteen uses `shards-13-complete` so this run preserves the original `shards-13` checkpoints. The commands in the correction note use the original stream only to replay its saved data. The identity checker uses integer arithmetic and the accompanying `extra13.json` through `extra17.json` data. The sample checker independently recomputes signed multiples and discriminants with a separate exact algorithm. · [Source enumerator](generate.cpp) · [Field screen](check_seventeen.py) · [Automorphism sieve](automorphism_sieve.cpp) · [Power identities](check_extra.py)

@@ -1,0 +1,8 @@
+13 total candidates 649457
+13 fresh candidates 83476 fresh irreducibles 67157
+13 compared 25 field partitions
+13 compared 50 field partitions
+13 compared 75 field partitions
+13 compared 100 field partitions
+13 compared 125 field partitions
+13 new pairs 20 squares 20

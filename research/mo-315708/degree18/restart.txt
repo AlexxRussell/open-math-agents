@@ -1,0 +1,122 @@
+Degree-eighteen classification
+
+The degree-fourteen witness in ../EighteenWitness.md gives c(18) <= 1/14. A
+strict improvement needs a common field of degree 15, 16, 17, or 18. Distinct
+degrees in that range have gcd at most three. Different fields of the same
+degree r give ratio at least 2/r. Degree 17 has trivial automorphisms
+because a nontrivial group would force all 17 roots real, which contradicts
+the signed source's second Newton bound of three. A possible degree-18
+cofactor in that case is linear and contributes a nonnegative square.
+
+The degree-eighteen monic source stream has 52,110,651 canonical tuples that
+do not vanish at 1 or -1. Burnside fixed counts are 208,390,009 for the
+identity, 11,231 for normalized sign change, 17,955 for inversion, and
+23,409 for sign change followed by inversion. Independent coefficients are
+in {-1,0,1}; the nonzero constant is +/-1. The counts also use the parity
+of the coefficient at index 9.
+
+All new sources have degree 18. The generator obtains lower-degree
+candidates by monic division by cofactors of degrees 1..3. The modulus of a
+nonzero root of a signed source is strictly between one-half and two, which
+bounds the possible cofactor coefficients. Exact signed source enumeration
+uses comparisons up to sign and inversion.
+
+For degree 17 and 18, first compute every nonzero polynomial discriminant.
+An irreducible polynomial in characteristic zero cannot be dropped here.
+Discriminant square classes and local root counts give necessary
+conditions for isomorphic fields. Exact GP irreducibility is then checked for every
+surviving possible pair, early in exceptionally large square-class groups
+and once more after the comparison. This saves most factorization time.
+
+Use C++17, Python 3 and exact PARI/GP. The directory of the completed
+degree-seventeen reference data defaults to ../degree17. Set
+LTS_PREVIOUS_SEVENTEEN to override it. For field degrees 15 and 16 the
+comparator also uses the cumulative degree-sixteen data. Set
+LTS_PREVIOUS_SIXTEEN to override the sibling ../degree16 directory. Rebuild their field partitions by following
+the adjacent proof notes before running the full replay.
+
+Compile
+  c++ -std=c++17 -O3 -Wall -Wextra -o generate generate.cpp
+  c++ -std=c++17 -O3 -Wall -Wextra -o automorphism_sieve automorphism_sieve.cpp
+
+Bounded exact classification
+  LTS_PARI_GP=/path/to/gp nice -n 15 python3 run_guarded.py 900 python3 check_eighteen.py 15 > screen15.log
+
+Change 15 to 16, 17, or 18 for the remaining cases. The optional macOS
+guard checks AC power and 30 GiB of free space at startup and every ten
+seconds. The full proof note gives the unguarded portable commands. A stopped job preserves
+checksum-verified complete GP checkpoints. Its incomplete field partitions
+are rebuilt on the next replay. A completed classification writes
+classify-complete.txt after all its field partitions have been flushed.
+Append 'compare' after the degree to replay only the comparison stage.
+
+Own-field pre-screen for signed degree 18
+  nice -n 15 python3 run_guarded.py 540 /bin/bash -o pipefail -c './generate 18 | ./automorphism_sieve 18 > own18.txt'
+
+For quotient degrees 15 and 16, send the polynomial column of fresh
+irreducible field partitions to the same automorphism sieve. Degree 17
+has a direct degree and Newton argument. Verify residual identities before
+drawing conclusions.
+
+Degree-eighteen GP ranges
+  LTS_PARI_GP=/path/to/gp nice -n 15 python3 run_guarded.py 1200 python3 precompute_gp.py 0 796 > gp18-lower.log
+  LTS_PARI_GP=/path/to/gp nice -n 15 python3 run_guarded.py 1200 python3 precompute_gp.py 796 1591 > gp18-upper.log
+  python3 merge_gp.py
+  LTS_PARI_GP=/path/to/gp nice -n 15 python3 run_guarded.py 1200 python3 check_eighteen.py 18 > screen18.log
+
+Each range uses a private GP temporary file. The optional merge command
+is only needed after the range jobs stop. The full replay can also use
+atomic checkpoint files as soon as they are available, checking every
+source digest before reuse. There are 1,591 GP batches, with the last
+containing 9,531 candidates.
+
+Finished preliminary cases
+  Bounded own-field screen in degree 18 produced 1,478 candidates.
+  The exact follow-up found 1,469 reducible, two cyclotomic, and seven
+  ordinary with all automorphisms multiplicatively dependent. See own18.txt,
+  own18-cases.jsonl, and resolve_cases.py.
+
+  Degree 15 reported 5,114,509 total normalized candidates, 867,072 fresh,
+  and 755,630 fresh irreducibles. All 47 surviving pairs have signed-square
+  identities. There were no new automorphism exceptions.
+
+  Degree 16 reported 12,778,338 total representatives, 3,614,123 fresh,
+  and 3,181,125 fresh irreducibles. Of 135 surviving pairs, 88 have
+  signed-square identities and 47 have explicit power relations.
+  The two automorphism exceptions have dependent images.
+
+  Degree 17 reported 27,499,632 total representatives, 10,230,037 fresh,
+  and 10,226,997 fresh nonzero discriminants. Exact irreducibility reduced
+  18,738 local pair matches to 84, all signed-square related. Degree 17
+  has only trivial field automorphisms by the Newton argument.
+
+  python3 check_results.py 15 16 17
+  python3 check_sample.py 15 16 17
+
+Generation provenance
+  Degree-seventeen saved field records are deltas for r=15 and r=16.
+  The corrected comparator also reads the cumulative degree-sixteen
+  populations at these degrees. Its per-degree assertions verify both
+  population sizes and disjointness within every comparison partition.
+  Degree 17 at source cutoff 17 is complete in that generation.
+  python3 check_previous.py
+  independently checks canonicalization, signed-source degree, Bareiss
+  discriminants, and signatures on samples from all five prior populations.
+
+Final result
+  Every degree-eighteen source case completed. There are 52,110,651
+  normalized representatives and 52,108,124 nonzero discriminants.
+  Necessary field conditions retain 53,048 potential pairs. Exact
+  irreducibility leaves 41 pairs, all signed-square related.
+  The witness attains 1/14, proving c(18) = 1/14.
+
+The exact proof and replay instructions are in ExactEighteen.md.
+  python3 check_results.py 15 16 17 18
+  python3 check_previous.py
+  python3 check_sample.py 15 16 17 18
+
+The independent parity probe compares against exact factorization of
+8,192 generated sources. It recovers both support parities for the cubic
+and quadratic cofactor passes. Linear cofactors force even evaluations.
+  c++ -std=c++17 -O3 -Wall -Wextra -o parity_probe parity_probe.cpp
+  LTS_PARI_GP=/path/to/gp python3 check_cofactor_parity.py

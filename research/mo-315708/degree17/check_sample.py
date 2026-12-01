@@ -1,12 +1,11 @@
 """Independently check signed source membership and discriminants in saved rows."""
 
+from argparse import ArgumentParser
 from itertools import islice
-from os import environ
 from pathlib import Path
 import sys
 
-PREVIOUS = Path(environ.get('LTS_PREVIOUS_SIXTEEN', '../degree16')).resolve()
-sys.path.insert(0, str(PREVIOUS))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from check_exact_nine import canon, discriminant, multiply
 
@@ -33,10 +32,11 @@ def find_signed_multiple(f, cofactor_degree):
     return extend((1,))
 
 
-def sample(degree):
+def sample(degree, legacy_even):
     samples = 0
+    folder = Path('shards-13-complete' if degree == 13 and not legacy_even else f'shards-{degree}')
     for partition in range(0, 127, 7):
-        path = Path(f'shards-{degree}/fields-{partition:03}.txt')
+        path = folder / f'fields-{partition:03}.txt'
         with path.open('rb') as records:
             for line in islice(records, partition, partition + 2):
                 _, saved, _, polynomial = line.split()
@@ -52,5 +52,11 @@ def sample(degree):
 
 
 if __name__ == '__main__':
-    for degree in map(int, sys.argv[1:]):
-        sample(degree)
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('degrees', type=int, choices=range(13, 18), nargs='+')
+    parser.add_argument('--legacy-even', action='store_true')
+    args = parser.parse_args()
+    if args.legacy_even and args.degrees != [13]:
+        parser.error('--legacy-even is only used for degree 13')
+    for degree in args.degrees:
+        sample(degree, args.legacy_even)

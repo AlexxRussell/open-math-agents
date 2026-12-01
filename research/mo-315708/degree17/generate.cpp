@@ -2,6 +2,8 @@
 #include <array>
 #include <cstdlib>
 #include <iostream>
+#include <numeric>
+#include <string_view>
 #include <vector>
 
 template<int N>
@@ -27,6 +29,10 @@ bool has_linear_factor(const Poly<N>& poly) {
         at_minus_one = c - at_minus_one;
     }
     return at_one == 0 || at_minus_one == 0;
+}
+
+bool odd_at_one(const Poly<17>& poly) {
+    return std::accumulate(poly.begin(), poly.end(), 0) % 2 != 0;
 }
 
 template<int N, typename Consumer>
@@ -117,9 +123,9 @@ auto quartic_options() {
                 for (int c : {-1, 1}) {
                     const int plus = 1 + t + s + u + c;
                     const int minus = 1 - t + s - u + c;
-                    for (int a = -18; a <= 18; a += 2)
-                        for (int b = -18; b <= 18; b += 2)
-                            if (matches_value(a, plus) && matches_value(b, minus))
+                    for (int a = -18; a <= 18; ++a)
+                        for (int b = -18; b <= 18; ++b)
+                            if ((a - b) % 2 == 0 && matches_value(a, plus) && matches_value(b, minus))
                                 options[a + 18][b + 18].push_back({t, s, u, c});
                 }
     return options;
@@ -227,7 +233,23 @@ int main(int argc, char** argv) {
     if (argc != 2)
         return 1;
     std::ios::sync_with_stdio(false);
-    const int degree = std::atoi(argv[1]);
+    const std::string_view mode(argv[1]);
+    if (mode == "13-odd") {
+        std::vector<Poly<13>> all;
+        std::size_t sources = 0;
+        signed_canonical<17>([&](const Poly<17>& p) {
+            if (odd_at_one(p)) {
+                ++sources;
+                record_quartic(p, all);
+            }
+        });
+        if (sources != 10761680)
+            return 1;
+        print_distinct<13>(all);
+        return 0;
+    }
+    const bool legacy_even = mode == "13-original";
+    const int degree = legacy_even ? 13 : std::atoi(argv[1]);
     if (degree == 17) {
         signed_canonical<17>([](const Poly<17>& p) {
             if (!has_linear_factor<17>(p))
@@ -269,7 +291,10 @@ int main(int argc, char** argv) {
         signed_canonical<14>([&](const Poly<14>& p) { record_linear<14>(p, all); });
         signed_canonical<15>([&](const Poly<15>& p) { record_quadratic<15>(p, all); });
         signed_canonical<16>([&](const Poly<16>& p) { record_cubic<16>(p, all); });
-        signed_canonical<17>([&](const Poly<17>& p) { record_quartic(p, all); });
+        signed_canonical<17>([&](const Poly<17>& p) {
+            if (!legacy_even || !odd_at_one(p))
+                record_quartic(p, all);
+        });
         print_distinct<13>(all);
     } else {
         return 1;

@@ -1,0 +1,199 @@
+#include <algorithm>
+#include <array>
+#include <cstdlib>
+#include <iostream>
+#include <vector>
+
+template<int N>
+using Poly = std::array<int, N + 1>;
+
+template<int N>
+Poly<N> canonical(const Poly<N>& poly) {
+    Poly<N> negative{}, reciprocal{}, negative_reciprocal{};
+    for (int i = 0; i <= N; ++i) {
+        const int sign = i % 2 ? -1 : 1;
+        negative[i] = sign * poly[i];
+        reciprocal[i] = poly[N] * poly[N - i];
+        negative_reciprocal[i] = sign * reciprocal[i];
+    }
+    return std::min({poly, negative, reciprocal, negative_reciprocal});
+}
+
+template<int N>
+bool has_linear_factor(const Poly<N>& poly) {
+    int at_one = 0, at_minus_one = 0;
+    for (int c : poly) {
+        at_one += c;
+        at_minus_one = c - at_minus_one;
+    }
+    return at_one == 0 || at_minus_one == 0;
+}
+
+template<int N, typename Consumer>
+void signed_canonical(Consumer consume) {
+    Poly<N> poly{};
+    poly[0] = 1;
+    std::fill(poly.begin() + 1, poly.end(), -1);
+    while (true) {
+        for (int constant : {-1, 1}) {
+            poly[N] = constant;
+            if (canonical<N>(poly) == poly)
+                consume(poly);
+        }
+        int i = N - 1;
+        while (i > 0 && poly[i] == 1) {
+            poly[i] = -1;
+            --i;
+        }
+        if (i == 0)
+            break;
+        ++poly[i];
+    }
+}
+
+template<int N>
+void print(const Poly<N>& poly) {
+    std::cout << '[';
+    for (int i = 0; i <= N; ++i) {
+        if (i != 0)
+            std::cout << ',';
+        std::cout << int(poly[i]);
+    }
+    std::cout << "]\n";
+}
+
+template<int N>
+void record_linear(const Poly<N>& source, std::vector<Poly<N - 1>>& outputs) {
+    for (int root : {-1, 1}) {
+        Poly<N - 1> q{};
+        int value = 0;
+        for (int i = 0; i < N; ++i) {
+            value = root * value + source[i];
+            q[i] = value;
+        }
+        if (root * value + source[N] == 0 && !has_linear_factor<N - 1>(q))
+            outputs.push_back(canonical<N - 1>(q));
+    }
+}
+
+bool matches_value(int value, int divisor) {
+    return !value ? !divisor : divisor && value % divisor == 0;
+}
+
+template<int N>
+void record_quadratic(const Poly<N>& source, std::vector<Poly<N - 2>>& outputs) {
+    int at_one = 0, at_minus_one = 0;
+    for (int a : source) {
+        at_one += a;
+        at_minus_one = a - at_minus_one;
+    }
+    for (int t = -3; t <= 3; ++t) {
+        for (int c : {-1, 1}) {
+            if (!matches_value(at_one, 1 + t + c) || !matches_value(at_minus_one, 1 - t + c))
+                continue;
+            Poly<N - 2> q{};
+            int prev_prev = 0, prev = 0;
+            for (int i = 0; i <= N - 2; ++i) {
+                const int value = source[i] - t * prev - c * prev_prev;
+                q[i] = value;
+                prev_prev = prev;
+                prev = value;
+            }
+            if (t * prev + c * prev_prev == source[N - 1] &&
+                c * prev == source[N] && !has_linear_factor<N - 2>(q))
+                outputs.push_back(canonical<N - 2>(q));
+        }
+    }
+}
+
+
+using Cubic = std::array<int, 3>;
+
+template<int N>
+auto cubic_options() {
+    std::array<std::array<std::vector<Cubic>, 2 * N + 3>, 2 * N + 3> options;
+    for (int at_one = -N - 1; at_one <= N + 1; ++at_one)
+        for (int at_minus_one = -N - 1; at_minus_one <= N + 1; ++at_minus_one)
+            for (int t = -5; t <= 5; ++t)
+                for (int s = -11; s <= 11; ++s)
+                    for (int c : {-1, 1})
+                        if (matches_value(at_one, 1 + t + s + c) &&
+                            matches_value(at_minus_one, -1 + t - s + c))
+                            options[at_one + N + 1][at_minus_one + N + 1].push_back({t, s, c});
+    return options;
+}
+
+template<int N>
+void record_cubic(const Poly<N>& source, std::vector<Poly<N - 3>>& outputs) {
+    static const auto options = cubic_options<N>();
+    int at_one = 0, at_minus_one = 0, at_two = 0, at_minus_two = 0;
+    for (int c : source) {
+        at_one += c;
+        at_minus_one = c - at_minus_one;
+        at_two = c + 2 * at_two;
+        at_minus_two = c - 2 * at_minus_two;
+    }
+    for (const auto& cubic : options[at_one + N + 1][at_minus_one + N + 1]) {
+        const auto [t, s, c] = cubic;
+        const int two = 8 + 4 * t + 2 * s + c;
+        const int minus_two = -8 + 4 * t - 2 * s + c;
+        if (!two || !minus_two || at_two % two || at_minus_two % minus_two)
+            continue;
+        Poly<N - 3> q{};
+        int r0 = 0, r1 = 0, r2 = 0;
+        bool bounded = true;
+        for (int i = 0; i <= N - 3; ++i) {
+            const int value = source[i] - t * r0 - s * r1 - c * r2;
+            // The coefficients of a genuine quotient have absolute value below 3^15.
+            if (value <= -14348907 || value >= 14348907) {
+                bounded = false;
+                break;
+            }
+            q[i] = value;
+            r2 = r1;
+            r1 = r0;
+            r0 = value;
+        }
+        if (bounded && t * r0 + s * r1 + c * r2 == source[N - 2] &&
+            s * r0 + c * r1 == source[N - 1] && c * r0 == source[N] &&
+            !has_linear_factor<N - 3>(q))
+            outputs.push_back(canonical<N - 3>(q));
+    }
+}
+
+template<int N>
+void print_distinct(std::vector<Poly<N>>& polynomials) {
+    std::sort(polynomials.begin(), polynomials.end());
+    const auto end = std::unique(polynomials.begin(), polynomials.end());
+    for (auto i = polynomials.begin(); i != end; ++i)
+        print<N>(*i);
+}
+
+
+int main(int argc, char** argv) {
+    if (argc != 2)
+        return 1;
+    std::ios::sync_with_stdio(false);
+    const int degree = std::atoi(argv[1]);
+    if (degree == 18) {
+        signed_canonical<18>([](const Poly<18>& p) {
+            if (!has_linear_factor<18>(p))
+                print<18>(p);
+        });
+    } else if (degree == 17) {
+        std::vector<Poly<17>> all;
+        signed_canonical<18>([&](const Poly<18>& p) { record_linear<18>(p, all); });
+        print_distinct<17>(all);
+    } else if (degree == 16) {
+        std::vector<Poly<16>> all;
+        signed_canonical<18>([&](const Poly<18>& p) { record_quadratic<18>(p, all); });
+        print_distinct<16>(all);
+    } else if (degree == 15) {
+        std::vector<Poly<15>> all;
+        signed_canonical<18>([&](const Poly<18>& p) { record_cubic<18>(p, all); });
+        print_distinct<15>(all);
+    } else {
+        return 1;
+    }
+    return 0;
+}

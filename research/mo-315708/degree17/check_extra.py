@@ -1,29 +1,28 @@
 """Check the arithmetic identities left by the exact field and automorphism screens."""
 
+from argparse import ArgumentParser
 from ast import literal_eval
 from collections import Counter
-from itertools import islice
 import json
 from math import gcd
-from os import environ
 from pathlib import Path
 import re
 import sys
 
-PREVIOUS = Path(environ.get('LTS_PREVIOUS_SIXTEEN', '../degree16')).resolve()
-sys.path.insert(0, str(PREVIOUS))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from check_exact_nine import primes_below, remainder, symmetries
 from check_fifteen_relations import check_relation
 
 
 EXPECTED = {
-    13: (649457, 83476, 67157, 20, 20, 0),
+    13: (689050, 123069, 103536, 32, 32, 0),
     14: (1710724, 289274, 245670, 81, 41, 5),
     15: (4247437, 1206830, 1054827, 61, 61, 0),
     16: (9164215, 3435348, 3033304, 78, 49, 6),
     17: (17269595, 17269595, 16200252, 26, 26, 0),
 }
+LEGACY_DEGREE_THIRTEEN = (649457, 83476, 67157, 20, 20, 0)
 
 
 def degree_seventeen_count():
@@ -71,8 +70,8 @@ def check_torsion(f):
                for m in range(1, 2 * degree**2 + 1))
 
 
-def load_pair_screen(degree):
-    log = Path(f'screen{degree}.log').read_text()
+def load_pair_screen(degree, legacy_even):
+    log = Path('screen13-complete.log' if degree == 13 and not legacy_even else f'screen{degree}.log').read_text()
     statistics = tuple(int(value) for pattern in (
         'total candidates (\\d+)',
         'fresh candidates (\\d+) fresh irreducibles (\\d+)',
@@ -105,13 +104,13 @@ def load_shortlist(degree):
     return exceptions
 
 
-def check_degree(degree):
-    statistics, pairs = load_pair_screen(degree)
+def check_degree(degree, legacy_even):
+    statistics, pairs = load_pair_screen(degree, legacy_even)
     exceptions = load_shortlist(degree)
     if degree == 17:
         assert statistics[0] == statistics[1] == degree_seventeen_count()
-    if degree in EXPECTED:
-        assert (*statistics, len(exceptions)) == EXPECTED[degree]
+    expected = LEGACY_DEGREE_THIRTEEN if legacy_even else EXPECTED[degree]
+    assert (*statistics, len(exceptions)) == expected
     data = json.loads(Path(f'extra{degree}.json').read_text())
     for record in data['automorphisms']:
         if 'torsion' in record:
@@ -137,5 +136,11 @@ def check_degree(degree):
 
 
 if __name__ == '__main__':
-    for degree in map(int, islice(sys.argv, 1, None)):
-        check_degree(degree)
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument('degrees', type=int, choices=range(13, 18), nargs='+')
+    parser.add_argument('--legacy-even', action='store_true')
+    args = parser.parse_args()
+    if args.legacy_even and args.degrees != [13]:
+        parser.error('--legacy-even is only used for degree 13')
+    for degree in args.degrees:
+        check_degree(degree, args.legacy_even)
