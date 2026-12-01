@@ -1,0 +1,6 @@
+import FoliationScaling
+
+#print axioms OMA.FoliationScaling.gh_distance_ge_half_diameter_gap
+#print axioms OMA.FoliationScaling.deriv_time_dilation
+#print axioms OMA.FoliationScaling.eLpNorm_time_dilation
+#print axioms OMA.FoliationScaling.no_uniform_bound_for_dilations
