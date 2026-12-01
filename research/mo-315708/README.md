@@ -2,7 +2,7 @@
 
 Alexander Russell · [@AlexxRussell](https://github.com/AlexxRussell)
 
-The exact minima include **$c(12)=1/10$** and **$c(13)=1/12$**. In each case two independent roots of the same signed polynomial generate a common field, of degrees ten and twelve respectively. In particular, $c(d)\leq1/12$ for every $d\geq13$. The question of a positive uniform lower bound remains open. [Original question by Vesselin Dimitrov](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials)
+A signed polynomial of degree nineteen has two multiplicatively independent roots generating one degree-fourteen field. This gives **$c(d)\le 1/14$ for every $d\ge 19$**. The exact minima through degree fourteen include $c(12)=1/10$ and $c(13)=c(14)=1/12$. The question of a positive uniform lower bound remains open. [Original question by Vesselin Dimitrov](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials)
 
 For each $d$, let $\mathcal R_d$ be the roots of degree-$d$ integer polynomials with coefficients in $\{-1,0,1\}$. The quantity $c(d)$ is the minimum of
 
@@ -24,14 +24,19 @@ over nonzero, multiplicatively independent $a,b\in\mathcal R_d$.
 | 11 | $1/8$ | [Classification of degree-nine through degree-eleven fields](ExactEleven.md) |
 | 12 | $1/10$ | [Decic pair and classification of degree-eleven and degree-twelve fields](ExactTwelve.md) |
 | 13 | $1/12$ | [Degree-twelve pair and classification of degree-thirteen fields](ExactThirteen.md) |
+| 14 | $1/12$ | [Classification of degree-thirteen and degree-fourteen fields](ExactFourteen.md) |
 
 For $d=1,2$ the admissible set is empty. Linear nonzero roots are $\pm1$. A signed quadratic with nonzero constant term has either roots of unity or roots in $\mathbb Q(\sqrt5)$, whose unit rank is one.
+
+If both individual degrees are at most $d$, a ratio strictly below $2/d$ forces both fields to coincide with their compositum, and their common degree exceeds $d/2$. The equivalence follows from the tower law and is checked in Lean. [Field-degree criterion](DegreeGap.lean)
 
 For the degree-eight example, take a real root $a$ of $X^8-X^7-X^6+X^5+X^3+X^2-1$ in $(0.74,0.75)$. The rational polynomial $g(X)=(-X^6+2X^4-X^3-X^2-X-1)/2$ exchanges $a$ with a second real root. The two roots have different absolute values, and their product has absolute value strictly between 0 and 1. Applying the field involution to a proposed multiplicative relation forces both exponents to vanish. [Exact arithmetic certificate](check_octic.py)
 
 The exact minimum in degree eight is also formalized in Lean. The [general lower bound](GeneralLowerBound.lean) and the [octic construction](LittlewoodBoundEight.lean) together prove that $1/8$ is the least member of the ratio set. The Lean definition allows each root its own signed polynomial. [Formal proof of the minimum](SharpDegreeEight.lean)
 
 The same ratio occurs for independent roots of an irreducible signed polynomial in **every degree divisible by eight**. For every positive integer $n$, the octic $F$ above gives an irreducible $F(X^n)$ of degree $8n$. Two roots have individual degrees $8n$ and joint degree $8n^2$. More generally, the proof computes the joint degree for any two positive exponents. [All exponents for the octic](RadicalLifts.md) · [Sufficiently large prime exponents for a general pair of units](PrimeRadicals.md)
+
+For any fixed pair of independent algebraic numbers, taking arbitrary positive roots in each coordinate produces only finitely many field-degree ratios. The same conclusion holds for signed bases of bounded algebraic degree, even when the two exponents grow independently. [Proof from the bounded Kummer index theorem](FixedRadicalRatios.md)
 
 With Lean 4.33.1 and the project's pinned Mathlib on `LEAN_PATH`, run these commands from this directory to check the combined theorem.
 
@@ -54,6 +59,7 @@ lean SharpDegreeEight.lean
 | 10 | $d\geq12$ | [Decic construction](ExactTwelve.md) | [LittlewoodBoundTen.lean](LittlewoodBoundTen.lean) |
 | 12 | $d\geq13$ | [Conjugate degree-twelve units](ExactThirteen.md) | [LittlewoodBoundTwelve.lean](LittlewoodBoundTwelve.lean) |
 | 12 | $d\geq17$ | [Units with different minimal polynomials](DegreeTwelvePair.md) | [Exact arithmetic](check_degree_twelve_pair.py) |
+| 14 | $d\geq19$ | [Degree-fourteen pair](DegreeFourteenPair.md) | [Lean witness](LittlewoodBoundFourteen.lean) |
 
 The linked arithmetic certificates run with the Python 3 standard library. The Lean witnesses were checked with Lean 4.33.1 and the project's pinned Mathlib.
 
