@@ -27,3 +27,13 @@ lake env sh -ec '
 ```
 
 The two printed axiom lists contain only `propext`, `Classical.choice` and `Quot.sound`. The all-degree proof is written mathematics. The Python file verifies the finite matrix identities on 96 examples with rational arithmetic and checks the reciprocal coefficients through degree 20. Run `python3 check_sharp_bound.py` from this directory.
+
+## Formal matrix identities
+
+Lean verifies the exponential Gram integral, the trace formula, the explicit rational partial fractions, the Hankel involution and the conjugacy of its square. The proof of simplicity and sign alternation is in the written all-degree argument. With this directory prepended to the pinned Mathlib environment’s `LEAN_PATH`, compile the modules in order.
+
+```sh
+lean -o AllPassGram.olean AllPassGram.lean
+lean -o AllPassRational.olean AllPassRational.lean
+lean AllPassAudit.lean
+```
