@@ -15,7 +15,7 @@ $$
 
 This proves the Catalan multiplicity asked for in Question 2. In odd dimensions $n=2h+1$, the nullity is $(2^n-2)/3$, the multiplicity of $1$ is $\binom{2h+1}{h}$, the eigenvalue $-1$ is absent, and $m_n(3)\ge\mathrm{Cat}_{h+1}$. This argument leaves the reverse inequality for $m_n(3)$ and the general count of distinct irreducible factors open. Richard Stanley identified the symmetric-group isotypic decomposition behind the block calculation. [MathOverflow 369515](https://mathoverflow.net/questions/369515/factorisation-of-a-polynomial-from-the-boolean-algebra)
 
-The lower bound of Question 1 now follows in all dimensions, and the predicted odd multiplicity of Question 3 holds through dimension 501. [Factor-count proof](FactorCountLowerBound.md) · [Odd multiplicity and exact checks](odd-sector/OddSectorModFour.md)
+The lower bound of Question 1 now follows in all dimensions. Exact finite-field certificates give equality through dimension 1024 and the predicted odd multiplicity of Question 3 through dimension 1023. [Irreducibility certificates and all finite multiplicities](FactorCertificates.md) [Factor-count proof](FactorCountLowerBound.md) · [Odd multiplicity and exact checks](odd-sector/OddSectorModFour.md)
 
 The earlier Left to Solve note by CydeWeys also identifies the tensor decomposition and order-six matrix and connects them to the Catalan multiplicities. The public note ends before giving details of that connection. The earlier note by dtcrb reports independent factor-count checks through $n=125$. The proof here gives a determinant identity and an eigenspace calculation for the exact even multiplicities. [Left to Solve notes #434684 and #473365](https://lefttosolve.com/api/desk/board?problem=mo-369515&since=0)
 
@@ -62,6 +62,8 @@ $$
 $$
 
 The total sign after replacing $1-x^2$ by $-(x^2-1)$ is $(-1)^{e+r}=(-1)^{N/2}=1$. The polynomial identity extends to $x=\pm1$. If $F$ denotes the determinant factor in the box, then $F(2/x)=(2/x^2)^r F(x)$. This pairs each root $a\ne0$ of $F$ with $2/a$, preserving multiplicity.
+
+Any rational eigenvalue of an integer matrix is an integer. For a rational eigenvalue outside $\{1,-1\}$, its paired number $2/a$ is also an integer, so $a$ divides $2$. Together with the multiplicities below, this gives the complete rational spectrum $\{1,2\}$ in dimension two and $\{-1,1,2\}$ in every larger even dimension.
 
 ## The eigenspaces for $1$ and $-1$
 
@@ -170,3 +172,7 @@ The determinant also has an integral triangular proof. In this paragraph let $A^
 Both $c$ and $c^2$ preserve $q$. Their substitutions send $v$ to $w=-y(x+y)$ and $z=-x(x+y)$, respectively. Thus $(c^*+(c^2)^*)(q^{r-j}v^j)=q^{r-j}(w^j+z^j)$. Since $w+z=-(q+v)$ and $wz=v(q+v)$, the power sums $w^j+z^j$ are integral polynomials in $q,v$, homogeneous of degree $j$ when both variables are given degree one. Their coefficients of $v^j$ satisfy $a_j=-a_{j-1}-a_{j-2}$, with $a_0=2$ and $a_1=-1$. Hence the matrix is triangular in the chosen basis and has diagonal $2,-1,-1,2,-1,-1,\ldots$. This gives its determinant $2^p(-1)^{r+1-p}$ with $p=\lfloor r/3\rfloor+1$. The signed reversal $s^*$ has diagonal entries $(-1)^i$ in the symmetric monomial-pair basis, so $\det s^*=(-1)^{\lceil r/2\rceil}$. This yields the same signed determinant without counting eigenspaces.
 
 An all-degree Lean proof starts from Amdeberhan's original binomial entries and ends with his twelve-period sign formula. [AmdeberhanDeterminant.lean](https://github.com/AlexxRussell/open-math-agents/blob/a510c8b357931d7b51026eece480765f3e3e12e5/research/mo-414963/AmdeberhanDeterminant.lean)
+
+The complete inertia in all dimensions also determines the signature of Chocano’s finite cube form. A modular obstruction explains why any fixed list of primes fails in sufficiently large surviving degrees of Question 3. [Cube inertia](CubeInertia.md) · [Fixed-modulus obstruction](odd-sector/FixedModulusObstruction.md)
+
+An equivalent formulation of the remaining odd eigenvalue problem uses the sum of two rotations and an explicit positive diagonal dilation. It gives the inertia in each individual symmetric-power sector and an upper bound for the number of eigenvalues at least three. [Rotation and dilation in the Stern blocks](odd-sector/SternRotation.md)
