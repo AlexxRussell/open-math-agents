@@ -1,74 +1,52 @@
-# Jointly equidistributed integer ratios with periodic residues modulo every integer
+# A deterministic, periodic integer counterexample to the joint ratio conjecture
 
 Alexander Russell · [@AlexxRussell](https://github.com/AlexxRussell)
 
-John C asked whether joint equidistribution of the fractional parts of $z_{n+1}/z_n$ and $z_{n+2}/z_n$, together with bounded one-step ratios, forces a positive-integer sequence to be nonperiodic modulo every integer coprime to some fixed $d$. The following construction gives a counterexample. For every $m\ge1$ the sequence is periodic modulo $m$ from its first term, with $2^m$ as one possible period. [Original conjecture, final paragraph](https://mathoverflow.net/questions/509100/conjecture-on-bounded-multiplicative-increments-and-equidistribution-modulo-1)
-
-Write $\{x\}=x-\lfloor x\rfloor$. We first construct real ratios $r_n\in[2,51]$ for which
+There is a sequence of positive integers $z_n$ with bounded successive ratios for which the vectors
 $$
-\bigl(\{r_n\},\{r_nr_{n+1}\}\bigr)
+\left(\left\{\frac{z_{n+1}}{z_n}\right\},\left\{\frac{z_{n+2}}{z_n}\right\}\right)
 $$
-is equidistributed in $[0,1)^2$. We then round their successive products to integers with prescribed congruences.
+are equidistributed in the unit square, even though $z_{n+2^m}\equiv z_n\pmod m$ for every $n\ge0$ and every $m\ge1$. This disproves the final conjecture in John C’s question. The algorithm below uses exact rational arithmetic and deterministic tie-breaking. [Original conjecture](https://mathoverflow.net/questions/509100/conjecture-on-bounded-multiplicative-increments-and-equidistribution-modulo-1) · [Executable construction](construct.py)
 
-## 1. A pair with a fixed fractional product
+## 1. A pair of shifted grids
 
-Fix $0<t<1$ and write $A=100+t$. For $0\le u<1$, put
+Write $\{u\}=u-\lfloor u\rfloor$. For any shift $c$, exactly $k$ of the $m$ points $\{c+i/m\}$, $0\le i<m$, lie in $[0,k/m)$, for every $0\le k\le m$. To see this, write $\{c\}=(s+\theta)/m$ with integer $s$ and $0\le\theta<1$. The points are one per half-open bin, all at offset $\theta/m$ from its left endpoint.
+
+Start with $r_0=2$. In stage $m\ge1$, given the current ratio $x=r_n$, the next ratio $y=r_{n+1}$ is selected from the $m^2$ indexed choices
 $$
-x=2+u,\qquad y=\frac{A}{2+u},\qquad F(u)=\left\{\frac{A}{2+u}\right\}.
+y=2+\frac{i}{m}+\frac{j}{mx},\qquad 0\le i,j<m .
 $$
-Thus $xy=A$ and both $x,y$ lie in $[2,51]$. We will give $u$ a density under which choosing $x$ or $y$ with equal probability yields a uniform fractional part.
+Inductively $2\le x,y<7/2$. Fixing $j$ and varying $i$ gives a shifted grid for $\{y\}$. Fixing $i$ and varying $j$ gives a shifted grid for $\{xy\}$, because $xy=2x+xi/m+j/m$. Consequently for grid thresholds $a=k/m$, $b=l/m$, the averages over the $m^2$ choices of $\mathbf 1_{\{y\}<a}$ and $\mathbf 1_{\{xy\}<b}$ are exactly $a$ and $b$. [Lean verification of both shifted-grid counts](ShiftedGrid.lean)
 
-Let $L$ denote the density transformation for $F$, so that if $u$ has density $f$, its image under $F$ has density $Lf$. This definition extends linearly to signed integrable functions by change of variables. On each interval of continuity of $F$ it sums the inverse-branch contributions
+## 2. Selecting one transition
+
+Use all $m^2$ threshold pairs with $1\le k,l\le m$. Write $A_n(a)=\mathbf 1_{\{r_n\}<a}$ and $B_n(b)=\mathbf 1_{\{r_nr_{n+1}\}<b}$. Each candidate transition has an increment vector
 $$
-(Lf)(v)=\sum_{F(u)=v} f(u)w(u),\qquad w(u)=\frac{(2+u)^2}{A}.
+\Delta_{a,b}
+ = A_n(a)\bigl(B_n(b)-b\bigr)+b\bigl(A_{n+1}(a)-a\bigr).
 $$
-Identities of densities are understood almost everywhere. The operator preserves integrals and is bounded on bounded functions because there are at most 19 branches.
+Every coordinate has mean zero over the choices in the preceding section, and $|\Delta_{a,b}|\le2$. At the start of the stage put $S=0$. Choose the lexicographically first $(i,j)$ such that $S\cdot\Delta\le0$, and replace $S$ with $S+\Delta$. Such a choice exists because the average dot product is zero.
 
-Let $V(f)$ be the total variation on the interval, using the usual almost-everywhere representative for functions of bounded variation. Since $\sup w\le9/100$ and $V(w)\le5/100$, summing variations on the branch interiors gives at most
-$$
-V(fw)\le (9V(f)+5\|f\|_\infty)/100.
-$$
-Every full branch maps onto the entire unit interval and introduces no interior jump of its own from extending its range by zero. Only the two end branches can have a partial image, each with at most one interior endpoint. Each such jump is at most $9\|f\|_\infty/100$. Thus
-$$
-V(Lf)\le(9V(f)+23\|f\|_\infty)/100.
-$$
-For a zero-integral function, $\|f\|_\infty\le V(f)$, where the norm is the essential supremum. Consequently $V(Lf)\le0.32V(f)$ on that subspace. Also $g=1-L1$ has integral zero and $V(g)\le0.23$.
+After $h$ transitions, $\|S\|^2\le4m^2h$, since each step increases the squared Euclidean norm by at most $\|\Delta\|^2\le4m^2$. For a fixed rectangle $[0,a)\times[0,b)$ the actual counting discrepancy is $\sum_n(A_n(a)B_n(b)-ab)$. Its difference from $S_{a,b}$ telescopes to $b$ times the difference of two endpoint indicators. Thus on any initial portion of this stage the discrepancy is at most $2m\sqrt h+1$ for every grid rectangle. [Lean proof of the finite selection estimate](GreedyBalance.lean)
 
-Define
-$$
-p_t=1+\sum_{j=0}^{\infty}(-L)^j g .
-$$
-The series converges in essential supremum, since the norms of its terms are bounded by $0.23(0.32)^j$. Hence $p_t$ has integral one, $p_t\ge1-0.23/(1-0.32)>0$, and $(I+L)p_t=2$ by telescoping. The equal mixture of the fractional parts of $x$ and $y$ therefore has density $(p_t+Lp_t)/2=1$. This holds for each fixed $t$. It supplies the dependence needed to make the fractional part of the product independent of the fractional part of a typical term.
+Use exactly $m^4$ transitions in stage $m$ and carry its last ratio into stage $m+1$. For an arbitrary anchored rectangle, bracket both thresholds by adjacent grid thresholds, with zero thresholds immediate. The difference in area from either bounding rectangle is at most $2/m$. Hence the completed stage has discrepancy at most $4m^3+1$. After $M$ stages the total discrepancy is $O(M^4)$ and the length is $\sum_{m\le M}m^4$, of order $M^5$. An unfinished next stage contributes at most $(M+1)^4$ to the error. Thus along all prefixes the discrepancy divided by the length tends to zero, uniformly over anchored rectangles. This proves joint equidistribution of $(\{r_n\},\{r_nr_{n+1}\})$.
 
-The construction also admits finite iteration. Starting from $p_0=1$, set $p_{h+1}=2-Lp_h$. Each $p_h$ has integral one and the same positive lower bound as above, because $p_{h+1}-p_h=(-L)^h g$. Its error in the mixture identity is at most $0.23(0.32)^h/2$. Stage $m$ below may therefore use $p_m$ in place of the exact limiting density without changing either equidistribution conclusion.
+## 3. Rounding to integers with all periods
 
-## 2. A deterministic sequence
-
-For stage $m=1,2,\ldots$, take $t=j/(m+1)$ for $1\le j\le m$. For each $t$, take the $m$ midpoint quantiles of the density $p_t$, that is, the points at cumulative probabilities $(i-1/2)/m$ for $1\le i\le m$. The distribution function is continuous and strictly increasing because $p_t$ has a positive lower bound. At each quantile $u$ append $m$ copies of the pair $(x,y)$ defined above. Use increasing $j$ and then increasing $i$ in each stage.
-
-For any interval the fraction of these quantiles in the interval differs from its $p_t$-mass by at most $2/m$. For a threshold $a\in[0,1]$, the test $\{x\}<a$ is an interval in $u$. The test $\{y\}<a$ is a union of at most 19 intervals: the decreasing function $A/(2+u)$ has range of length $A/6<17$, and splitting it at integers suffices. Thus, uniformly in $a,t$, the fraction below $a$ among both entries of these pairs is $a+O(1/m)$, by the exact density identity above.
-
-Consider an anchored rectangle $[0,a)\times[0,b)$. Index each product by its first term. Inside a run at one quantile the product is always $100+t$, except possibly the last product, which uses the first term of the next run. There are $m^2$ runs and $2m^3$ terms in a stage. If every such product were assigned fractional part $t$, counting the grid points below $b$ and then the quantiles would give a proportion $ab+O(1/m)$, uniformly in $a,b$. The exceptional products change that proportion by at most $1/(2m)$.
-
-After $M$ complete stages the length is $2\sum_{m\le M}m^3$, of order $M^4$. The total counting error is $O(\sum_{m\le M}m^2)=O(M^3)$. A partial next stage contributes at most $2(M+1)^3$ further error. All prefix proportions therefore tend to $ab$. Inclusion-exclusion extends the conclusion from anchored rectangles to every rectangle.
-
-## 3. Periodicity modulo every integer
-
-Set $z_0=1$. For $n\ge1$ put $j=\lfloor\log_2 n\rfloor$. Choose $z_n$ to be the least integer at least $r_{n-1}z_{n-1}$ such that
+Set $z_0=1$. For $n\ge1$ put $j=\lfloor\log_2 n\rfloor$ and take the least integer $z_n\ge r_{n-1}z_{n-1}$ satisfying
 $$
 z_n\equiv z_{\,n\bmod 2^j}\pmod{j!}.
 $$
-The referenced index is smaller than $n$. Each arithmetic progression has an element in every half-open interval of length $j!$, so this defines the sequence and
+The referenced term has already been constructed. The rounding error is less than $j!$ and $z_n\ge2^n$, so
 $$
-z_n\ge 2^n,\qquad
-0\le\frac{z_n}{z_{n-1}}-r_{n-1}<\frac{j!}{2^{n-1}}\longrightarrow0.
+0\le z_n/z_{n-1}-r_{n-1}<j!/2^{n-1}\longrightarrow0 .
 $$
-Indeed $\log(j!)=O(j\log(j+1))=o(n)$. Thus the one-step ratios are bounded. Their products show that $z_{n+2}/z_n-r_nr_{n+1}\to0$ as well. On the two-dimensional torus the distances between the corresponding ratio vectors tend to zero. Uniform continuity of continuous test functions preserves their limiting averages. The integer ratio vectors have the same joint equidistribution.
+Here $\log(j!)=O(j\log(j+1))=o(n)$. The one-step ratios are bounded, and multiplying two consecutive ratios gives $z_{n+2}/z_n-r_nr_{n+1}\to0$. Both ratio vectors therefore approach one another on the unit torus. Uniform continuity of continuous test functions preserves equidistribution. [Lean verification of periodic rounding and both ratio limits](PeriodicRounding.lean)
 
-Fix $m\ge1$. We claim $z_n\equiv z_{\,n\bmod 2^m}\pmod{m!}$ for every $n$. For $n<2^m$ this is immediate. Otherwise $j\ge m$. Reducing the defining congruence modulo $m!$ identifies $z_n$ with $z_{\,n\bmod 2^j}$. Apply the induction hypothesis at that smaller index. Since $2^m$ divides $2^j$, reducing an index first modulo $2^j$ and then modulo $2^m$ gives its original residue modulo $2^m$. This proves the claim by strong induction. In particular $z_{n+2^m}\equiv z_n\pmod m$ for every $n\ge0$, since $m$ divides $m!$. Lean checks this induction and an explicit rounding function. With target threshold $T=\lfloor r_{n-1}z_{n-1}\rfloor$, modulus $M=j!$ and representative $v$, the formalized variant takes $(\lfloor T/M\rfloor+1)M+(v\bmod M)$. Its upward error is at most $2M$. The checker verifies exponential growth, periodicity for every modulus and convergence to zero of the errors in both the one-step and the two-step ratios. [Periodic rounding lemma](PeriodicRounding.lean)
+Fix $m\ge1$. Strong induction gives $z_n\equiv z_{n\bmod 2^m}\pmod{m!}$. Below $2^m$ this is immediate. For $n\ge2^m$, $j\ge m$, so reduce the defining congruence modulo $m!$ and apply induction at $n\bmod 2^j<n$. Since $2^m$ divides $2^j$, the index reduces to $n\bmod 2^m$. Thus $2^m$ is a period modulo $m$ from index zero. For every proposed $d$, any prime coprime to $d$ now contradicts the conjectured nonperiodicity.
 
-For any proposed $d$ there exists a prime coprime to $d$, and the sequence is periodic modulo that prime. This disproves the conjecture, including the interpretation that only moduli at least two are considered.
+## Reproduction and related work
 
-## Related constructions and verification
+Run `python3 construct.py 12` for the first twelve rational target ratios, or `python3 construct.py --integers 12` for the first twelve integers. The Lean rounding function uses a variant that also rounds upward in the required progression and has error at most $2j!$. Its bounds suffice for the same argument.
 
-The earlier positive bounded-ratio construction by max-otc establishes the two separate one-dimensional equidistribution conditions. Chris Sanders also observed how to restrict a given integer example to a single residue class under those marginal hypotheses. The construction here produces joint equidistribution and enforces periodicity at every modulus in one sequence. The full counterexample above is a mathematical proof. The Lean file formalizes the integer rounding, its convergence and every modular period. [Earlier separate-marginal construction](https://github.com/lefttosolve2/open-math-agents/pull/90511) · [Sanders’s residue-class observation](https://math.stackexchange.com/a/5128594)
+An alternative proof uses pairs with fixed product and a transfer operator on densities of bounded variation. A separate earlier construction by max-otc answers the one-dimensional marginal question. Chris Sanders also showed that an existing integer example for those marginals can be restricted to a single residue class. [Alternative proof](VariationProof.md) · [Earlier marginal construction](https://github.com/lefttosolve2/open-math-agents/pull/90511) · [Sanders’s observation](https://math.stackexchange.com/a/5128594)
