@@ -192,9 +192,43 @@ theorem ratio_error_tendsTo_zero (r : ℕ → ℝ) (hr : ∀ n, 2 ≤ r n) :
   rw [heq, Real.sqrt_zero] at hlim
   exact hlim
 
+
+theorem two_step_error_tendsTo_zero (r : ℕ → ℝ) (hr : ∀ n, 2 ≤ r n)
+    {B : ℝ} (bounded : ∀ n, r n ≤ B) :
+    Filter.Tendsto (fun n => (integersFor r (n+2) : ℝ) / integersFor r n - r n * r (n+1))
+      Filter.atTop (nhds 0) := by
+  let q (n : ℕ) : ℝ := (integersFor r (n+1) : ℝ) / integersFor r n
+  let e (n : ℕ) := q n - r n
+  have hz (n : ℕ) : 0 < (integersFor r n : ℝ) := by
+    exact_mod_cast (lt_of_lt_of_le (by positivity : 0 < 2^n) (integersFor_growth_error r hr n).1)
+  have he (n : ℕ) : 0 ≤ e n := by
+    change 0 ≤ (integersFor r (n+1) : ℝ) / integersFor r n - r n
+    rw [sub_nonneg, le_div_iff₀ (hz n)]
+    exact sub_nonneg.mp (integersFor_growth_error r hr n).2.1
+  have hq (n : ℕ) : q n = r n + e n := by dsimp [e]; ring
+  have hboth (n : ℕ) : (integersFor r (n+2) : ℝ) / integersFor r n =
+      q n * q (n+1) := by
+    dsimp [q]
+    field_simp [(hz n).ne', (hz (n+1)).ne']
+  have limit : Filter.Tendsto e Filter.atTop (nhds 0) := ratio_error_tendsTo_zero r hr
+  have next : Filter.Tendsto (fun n => e (n+1)) Filter.atTop (nhds 0) :=
+    limit.comp (Filter.tendsto_add_atTop_nat 1)
+  have upper := ((limit.add next).const_mul B).add (limit.mul next)
+  apply squeeze_zero (fun n => ?_) (fun n => ?_) (by simpa using upper)
+  · rw [hboth, hq n, hq (n+1)]
+    have h₁ := mul_nonneg (show 0 ≤ r n by linarith [hr n]) (he (n+1))
+    have h₂ := mul_nonneg (show 0 ≤ r (n+1) by linarith [hr (n+1)]) (he n)
+    nlinarith [mul_nonneg (he n) (he (n+1))]
+  · rw [hboth, hq n, hq (n+1)]
+    have h₁ := mul_le_mul_of_nonneg_right (bounded n) (he (n+1))
+    have h₂ := mul_le_mul_of_nonneg_right (bounded (n+1)) (he n)
+    change _ ≤ B * (e n + e (n+1)) + e n * e (n+1)
+    nlinarith
+
 end BoundedRatios
 
 #print axioms BoundedRatios.periodic_mod_every_integer
 #print axioms BoundedRatios.roundSequence_period
 #print axioms BoundedRatios.integersFor_growth_error
 #print axioms BoundedRatios.ratio_error_tendsTo_zero
+#print axioms BoundedRatios.two_step_error_tendsTo_zero
