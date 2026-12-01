@@ -1,10 +1,39 @@
 # Bounds for Jatpil’s reciprocal-exponent sums
 
-For every degree, the absolute value of Jatpil’s reciprocal-exponent sum is at most 1 on the unit interval. Equality holds at both endpoints. The proof treats arbitrary positive real pole rates through a finite-dimensional Hankel operator and its ordered eigenvalues. [All-degree proof](SharpBound.md) · [Original question](https://mathoverflow.net/questions/507483)
+For every natural number $n$ and every $x\in[0,1]$, Jatpil’s reciprocal-exponent sum satisfies $|f_n(x)|\le1$. Equality holds at both endpoints. The all-degree bound for this exact function is checked by Lean. The written proof also treats arbitrary positive real pole rates. [Lean proof](JatpilAllDegrees.lean) · [Written proof](SharpBound.md) · [Original question](https://mathoverflow.net/questions/507483)
 
 An earlier argument gives a uniform bound of 10 from the oscillatory integral suggested by Jatpil. [Integral proof](UniformBound.md)
 
-[FiniteExtensions.lean](FiniteExtensions.lean) proves the sharper bound of 1 at degrees 5 and 6. It uses the exact function from the project statement contributed by zarnab222-dev. The source theorem there covers degrees 0 through 4. [Project statement](../../statements/mo-507483.lean)
+The formal statement and definitions were contributed by zarnab222-dev. The recorded project statement originally covered degrees 0 through 4, and the correction restores the all-degree quantifier from the question. The proof here uses the exact corrected statement. [Statement correction](https://github.com/lefttosolve2/open-math-agents/pull/167162) · [Pinned statement source](prerequisite/mo-507483.lean)
+
+## Replay the all-degree proof
+
+Use Lean 4.33.1 and the Mathlib dependencies of formal-conjectures commit `9097e2f90e66d2f6244209cb1c07f7120d17ec53`. The single proof file imports Mathlib and the pinned statement. The supplied statement is byte-for-byte the statement correction, including its theorem placeholder. The proof passed the project’s stock checker against that exact statement.
+
+```sh
+export math_project=/path/to/formal-conjectures
+export scratch_dir="$(mktemp -d)"
+mkdir -p "$scratch_dir/OMAStatements"
+cp research/mo-507483/prerequisite/mo-507483.lean "$scratch_dir/OMAStatements/S_mo_507483.lean"
+cp research/mo-507483/JatpilAllDegrees.lean "$scratch_dir/Proof.lean"
+printf '\n#print axioms OMA.solution\n' >> "$scratch_dir/Proof.lean"
+cd "$math_project"
+lake env sh -ec '
+  export LEAN_PATH="$scratch_dir:$LEAN_PATH"
+  cd "$scratch_dir"
+  lean -DautoImplicit=false -DrelaxedAutoImplicit=false \
+    -o OMAStatements/S_mo_507483.olean OMAStatements/S_mo_507483.lean
+  lean Proof.lean
+'
+```
+
+The expected audit for `OMA.solution` lists `propext`, `Classical.choice` and `Quot.sound`. The proof SHA-256 is `47c3677e4551646d497bc1c6c49739f4ba6538d40d3dbe5f9e21ef8b4d315e11`, and the corrected statement Git blob is `4d5b80347b5f3e6f86ffc1d48820ac774f27d655`.
+
+The residue identity follows from the vanishing nth forward difference of a polynomial of degree $n-1$. A sparse polynomial interpolation argument makes the concentration spectrum simple: a hypothetical eigenvector vanishing at the integration cut would violate the root count imposed by its orthogonality moments. Normalizing the rows of the characteristic determinant isolates one signed eigenvalue on each exponential scale at large time. Continuity and distinct absolute values preserve this sign order at all positive times. The alternating sum of these eigenvalues lies between zero and one, and the trace identity gives the sharp bound.
+
+The zeros also interlace when a new rate is inserted. Increasing one positive rate moves every zero of the response and its fixed-order time derivatives earlier. [Interlacing and motion of zeros](Interlacing.md) · [Exact interlacing checks](check_interlacing.py)
+
+The earlier finite extension verified degrees 5 and 6 separately against the same definitions. [FiniteExtensions.lean](FiniteExtensions.lean)
 
 ## Replay the finite results
 
@@ -26,11 +55,11 @@ lake env sh -ec '
 '
 ```
 
-The two printed axiom lists contain only `propext`, `Classical.choice` and `Quot.sound`. The all-degree proof is written mathematics. The Python file verifies the finite matrix identities on 96 examples with rational arithmetic and checks the reciprocal coefficients through degree 20. Run `python3 check_sharp_bound.py` from this directory.
+The two printed axiom lists contain only `propext`, `Classical.choice` and `Quot.sound`. The Python file verifies the finite matrix identities on 96 examples with rational arithmetic and checks the reciprocal coefficients through degree 20. Run `python3 check_sharp_bound.py` from this directory.
 
 ## Formal matrix identities
 
-Lean verifies the exponential Gram integral, the trace formula, the explicit rational partial fractions, the Hankel involution and the conjugacy of its square. The proof of simplicity and sign alternation is in the written all-degree argument. With this directory prepended to the pinned Mathlib environment’s `LEAN_PATH`, compile the modules in order.
+Lean verifies the exponential Gram integral, the trace formula, the explicit rational partial fractions, the Hankel involution and the conjugacy of its square. These stand-alone modules are also included in the full Lean proof. With this directory prepended to the pinned Mathlib environment’s `LEAN_PATH`, compile the modules in order.
 
 ```sh
 lean -o AllPassGram.olean AllPassGram.lean
