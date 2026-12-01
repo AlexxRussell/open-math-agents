@@ -8,6 +8,8 @@ $$
 $$
 are equidistributed in the unit square, even though $z_{n+2^m}\equiv z_n\pmod m$ for every $n\ge0$ and every $m\ge1$. This disproves the final conjecture in John C’s question. The algorithm below uses exact rational arithmetic and deterministic tie-breaking. [Original conjecture](https://mathoverflow.net/questions/509100/conjecture-on-bounded-multiplicative-increments-and-equidistribution-modulo-1) · [Executable construction](construct.py)
 
+**Lean verifies the full counterexample.** The standalone file imports Mathlib and proves the explicit negation of the conjecture with moduli restricted to integers greater than one. The theorem `OMA.GreedyJoint.joint_nonperiodicity_conjecture_false` depends only on `propext`, `Classical.choice` and `Quot.sound`. [Complete Lean proof](JointRatioCounterexample.lean)
+
 ## 1. A pair of shifted grids
 
 Write $\{u\}=u-\lfloor u\rfloor$. For any shift $c$, exactly $k$ of the $m$ points $\{c+i/m\}$, $0\le i<m$, lie in $[0,k/m)$, for every $0\le k\le m$. To see this, write $\{c\}=(s+\theta)/m$ with integer $s$ and $0\le\theta<1$. The points are one per half-open bin, all at offset $\theta/m$ from its left endpoint.
@@ -45,7 +47,17 @@ Here $\log(j!)=O(j\log(j+1))=o(n)$. The one-step ratios are bounded, and multipl
 
 Fix $m\ge1$. Strong induction gives $z_n\equiv z_{n\bmod 2^m}\pmod{m!}$. Below $2^m$ this is immediate. For $n\ge2^m$, $j\ge m$, so reduce the defining congruence modulo $m!$ and apply induction at $n\bmod 2^j<n$. Since $2^m$ divides $2^j$, the index reduces to $n\bmod 2^m$. Thus $2^m$ is a period modulo $m$ from index zero. For every proposed $d$, any prime coprime to $d$ now contradicts the conjectured nonperiodicity.
 
+## Every finite lag dimension
+
+A single sequence can satisfy the stronger condition that for every fixed $d$ all $d$ ratios $z_{n+1}/z_n,\ldots,z_{n+d}/z_n$ have jointly equidistributed fractional parts. The extension has both a probabilistic proof and a deterministic grid construction. [Proof for every finite dimension](AllFiniteDimensions.md)
+
 ## Reproduction and related work
+
+Check the standalone Lean file against Lean 4.33.1 and the pinned Formal Conjectures Mathlib. From that Lake workspace run
+
+```sh
+lake env lean -DautoImplicit=false -DrelaxedAutoImplicit=false /path/to/JointRatioCounterexample.lean
+```
 
 Run `python3 construct.py 12` for the first twelve rational target ratios, or `python3 construct.py --integers 12` for the first twelve integers. The Lean rounding function uses a variant that also rounds upward in the required progression and has error at most $2j!$. Its bounds suffice for the same argument.
 
