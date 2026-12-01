@@ -1,6 +1,6 @@
 # A wider density range and complements in a single coset
 
-Green’s Möbius-ladder inequality holds for every finite abelian group if \(|A|/|G|\ge 50/71\). It is strict for proper sets in this range. Separately, the sharp inequality holds whenever \(G\setminus A\) lies in one coset of a proper subgroup, including cases of ambient density \(1/2\). These extend the dense estimate and do not resolve the arbitrary low-density case. [Green’s original question](https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf)
+Green’s Möbius-ladder inequality holds for every finite abelian group if \(|A|/|G|\ge 50/71\). It is strict for proper sets in this range. Separately, the sharp inequality holds whenever \(G\setminus A\) lies in one coset of a proper subgroup, including cases of ambient density \(1/2\). These extend the dense estimate. [The next note](CompressedCycles.md) lowers the unconditional cutoff to \(9/13\) and gives explicit Fourier criteria at every density. The full problem remains open. [Green’s original question](https://people.maths.ox.ac.uk/greenbj/papers/open-problems.pdf)
 
 ## Joint control of cycle moments
 
