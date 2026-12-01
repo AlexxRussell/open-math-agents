@@ -35,6 +35,10 @@ If $m$ is odd, then $N$ is odd because $d$ divides the odd integer $k$. The squa
 
 The same test can be performed without computing a field discriminant. Let $s$ be the product of the odd primes whose exponents in $N$ are odd. The case $D\mid 2m$ occurs exactly when $N$ is even and $s\mid m$. Indeed, if $a=v_2(N)>0$ then $v_2(2m)=a+1$. For odd $a$, the squarefree part of $-2N$ is $-s$, so $D$ is $s$ or $4s$. For positive even $a$, it is $-2s$ and $D=8s$. In either case the power of 2 in $D$ already divides $2m$, leaving precisely the condition on $s$.
 
+## The field itself
+
+With $K=L(\delta)$, the coefficient generates the maximal real subfield $K^+$. When $D\mid 2m$, this follows from $K=L$ and $\mathbb Q(\beta)=F$. Otherwise $[K:L]=2$. The extension $K/\mathbb Q$ is abelian, complex conjugation acts nontrivially on $K$, and $[K^+:\mathbb Q]=[L:\mathbb Q]=\varphi(2m)$. Since $\beta$ belongs to $K^+$ and has this same degree, it generates $K^+$. In the latter case the two Galois factors of $K$ are independent. Complex conjugation is $(-1,-1)$ in $(\mathbb Z/2m\mathbb Z)^\times\times\{1,-1\}$, and the homomorphism $(a,\epsilon)\mapsto a\epsilon$ identifies the quotient with $(\mathbb Z/2m\mathbb Z)^\times$.
+
 ## Exact replay
 
 Run `gp -fq check_degrees.gp` with PARI/GP. For $t=w+w^{-1}$, the checker forms its minimal polynomial from a primitive root of unity and eliminates $t$ from $N(2-t)^3 X^2-2(2+t)=0$. It factors the resulting rational polynomial and checks the degree of **every** irreducible factor against the formula. Through $N=50$ it verifies all 624 odd modes, reproducing the paper’s split of 59 lower and 48 upper degrees among the 107 non-coprime modes.
