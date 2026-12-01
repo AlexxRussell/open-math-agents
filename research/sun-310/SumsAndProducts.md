@@ -2,7 +2,7 @@
 
 Let $A$ be a finite set of distinct nonzero real numbers. Zhi-Wei Sun asks whether one can arrange its elements around a circle so that the adjacent sums are all distinct and the adjacent products are all distinct. His stated exceptions are two opposite pairs at four points, two opposite pairs and one additional point at five, and three opposite pairs at six. [Conjecture 3.10(i), p. 12](https://arxiv.org/pdf/1309.1679#page=12)
 
-* The five-point classification holds over **every field of characteristic zero**, including the complex numbers. Lean verifies the sufficiency theorem and the exact circular-ordering conclusion. Exactly the five-point sets containing two opposite pairs fail.
+* The five-point classification holds over **every field of characteristic zero**, including the complex numbers. Lean verifies both directions of the classification, with the wraparound edge included. Exactly the five-point sets containing two opposite pairs fail.
 * The real conjecture holds for every admissible set of six, seven, eight or nine points. The six-point proof combines rational linear feasibility checks with two elementary algebraic exclusions and their reflections. [Six through eight points](SmallSumsProducts.md) · [Nine points](NinePointSumsProducts.md)
 * For **every** admissible real set of size at least six having at most three positive elements or at most three negative elements, such an ordering exists. The proof inserts successive large points into an appropriate edge of a checked base cycle. [The insertion argument](MinorSignCounts.md)
 
@@ -27,7 +27,7 @@ The Lean formalization combines the algebraic identities with the finite cycle a
 With this directory prepended to the pinned Mathlib environment’s `LEAN_PATH`, use Lean 4.33.1 in the following order.
 
 ```sh
-for name in FivePointCases SunCycleBase SunCycleLemmas SunForbiddenCovers SunFivePoints; do
+for name in FivePointCases SunCycleBase SunCycleLemmas SunForbiddenCovers SunFivePoints FivePointEquivalence; do
   lean -DwarningAsError=true -o "$name.olean" "$name.lean" || exit 1
 done
 lean -DwarningAsError=true FivePointAudit.lean
