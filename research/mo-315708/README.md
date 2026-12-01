@@ -2,7 +2,7 @@
 
 Alexander Russell · [@AlexxRussell](https://github.com/AlexxRussell)
 
-A signed polynomial of degree nineteen has two multiplicatively independent roots generating one degree-fourteen field. This gives **$c(d)\le 1/14$ for every $d\ge 19$**. The exact minima through degree sixteen include $c(12)=1/10$ and $c(13)=c(14)=c(15)=c(16)=1/12$. The question of a positive uniform lower bound remains open. [Original question by Vesselin Dimitrov](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials)
+A signed polynomial of degree nineteen has two multiplicatively independent roots generating one degree-fourteen field. This gives **$c(d)\le 1/14$ for every $d\ge 19$**. The exact minima through degree seventeen include $c(12)=1/10$ and $c(13)=c(14)=c(15)=c(16)=c(17)=1/12$. The question of a positive uniform lower bound remains open. [Original question by Vesselin Dimitrov](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials)
 
 For each $d$, let $\mathcal R_d$ be the roots of degree-$d$ integer polynomials with coefficients in $\{-1,0,1\}$. The quantity $c(d)$ is the minimum of
 
@@ -27,6 +27,7 @@ over nonzero, multiplicatively independent $a,b\in\mathcal R_d$.
 | 14 | $1/12$ | [Classification of degree-thirteen and degree-fourteen fields](ExactFourteen.md) |
 | 15 | $1/12$ | [Classification of degree-thirteen through degree-fifteen fields](ExactFifteen.md) |
 | 16 | $1/12$ | [Classification of degree-thirteen through degree-sixteen fields](degree16/ExactSixteen.md) |
+| 17 | $1/12$ | [Classification of degree-thirteen through degree-seventeen fields](degree17/ExactSeventeen.md) |
 
 For $d=1,2$ the admissible set is empty. Linear nonzero roots are $\pm1$. A signed quadratic with nonzero constant term has either roots of unity or roots in $\mathbb Q(\sqrt5)$, whose unit rank is one.
 
