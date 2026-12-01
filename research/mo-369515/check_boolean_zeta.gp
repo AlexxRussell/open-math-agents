@@ -46,9 +46,12 @@ require(condition,message) = if(!condition,error(message));
     ,
       my(m=(n+1)/2, atThree);
       require(multiplicities[3]==(N-2)/3,Str("nullity at n=",n));
+      require(multiplicities[2]==0,Str("odd eigenvalue -1 at n=",n));
+      require(multiplicities[4]==binomial(n,(n-1)\2),Str("odd multiplicity of 1 at n=",n));
       atThree = sum(j=0,n\2,blockMultiplicity(n,j)*valuation(polynomials[n-2*j+1],x-3));
       require(atThree==catalan(m),Str("multiplicity of 3 at n=",n));
       require(valuation(symmetricPolynomial,x)==(m+1)\3,Str("symmetric block nullity at n=",n));
+      require(valuation(symmetricPolynomial,x-1)==0,Str("odd symmetric block eigenvalue 1 at n=",n));
     );
   );
   print("Dense characteristic polynomials verified for n=0..6.");
