@@ -50,6 +50,8 @@ with out-of-range binomial coefficients zero.
 
 The accompanying PARI/GP calculation factors each $\det(xI-B_k)$ exactly over $\mathbb Q$ for $0\le k\le15$, then takes the union for each parity. In dimensions $0,1,\ldots,15$ the respective counts are $1,2,\ldots,16$. It also compares the reconstructed characteristic polynomial with the full inclusion matrix through dimension six. These counts and persistence give the two-factor increment in every remaining dimension, and induction on each parity proves the theorem. [Exact calculation](check_factor_lower.gp)
 
-The accompanying Lean files verify the two trial-vector bounds and the old spectral bound for the exact matrix in the project. [Portable Lean source](VerifiedBooleanTrial.lean) · [Project statement bridge](OfficialBooleanTrial.lean)
+## Kernel-checked proof for every dimension
 
-A separate standalone Lean file proves strict growth of the factor count at every step and exhibits two distinct fresh factors whenever the new dimension is at least 16. The proof for the remaining finite range in this article uses exact rational factorization. [Lean factor-growth theorem](VerifiedBooleanGrowth.lean)
+The standalone source proves the complete inequality for all natural $n$ using the project's original rational matrix. It imports Mathlib and the original statement. Lean verifies the exact small initial cases, the antisymmetric and symmetric estimates in the intermediate range, and the two-factor induction, using only the standard axioms. The rational computation above gives a shorter independent treatment of the initial range. [Complete Lean proof](FactorCountLowerBound.lean)
+
+The trial-vector formulas and the older spectral bound are also available separately. [Portable proof of the bounds](VerifiedBooleanTrial.lean) · [Project statement bridge](OfficialBooleanTrial.lean)
