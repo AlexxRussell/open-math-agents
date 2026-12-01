@@ -699,4 +699,168 @@ theorem amdeberhan : proposition := by
 
 end SternDeterminant
 
+namespace SternDeterminant
+
+open Polynomial
+open scoped Matrix
+
+private abbrev Form := MvPolynomial (Fin 2) ℤ
+
+/-- The first signed shear, with indeterminates ordered as y, x. -/
+private noncomputable def cyclic : Form →ₐ[ℤ] Form :=
+  MvPolynomial.aeval ![-MvPolynomial.X 1, MvPolynomial.X 0 + MvPolynomial.X 1]
+
+private noncomputable def dehom : Form →ₐ[ℤ] ℤ[X] := MvPolynomial.aeval ![X, 1]
+
+private noncomputable def cycleSum (p : Form) : Form := cyclic p + cyclic (cyclic p)
+
+private theorem cyclic_homogeneous {n : ℕ} {p : Form} (hp : p.IsHomogeneous n) :
+    (cyclic p).IsHomogeneous n := by
+  have hx := MvPolynomial.isHomogeneous_X (R := ℤ) (0 : Fin 2)
+  have hy := MvPolynomial.isHomogeneous_X (R := ℤ) (1 : Fin 2)
+  let f : Fin 2 → Form := ![-MvPolynomial.X 1, MvPolynomial.X 0 + MvPolynomial.X 1]
+  have hf (i : Fin 2) : (f i).IsHomogeneous 1 := by
+    fin_cases i
+    · simpa [f] using hy.neg
+    · simpa [f] using hx.add hy
+  simpa only [cyclic, f, one_mul] using hp.aeval f hf
+
+private theorem cycleSum_homogeneous {n : ℕ} {p : Form} (hp : p.IsHomogeneous n) :
+    (cycleSum p).IsHomogeneous n :=
+  (cyclic_homogeneous hp).add (cyclic_homogeneous (cyclic_homogeneous hp))
+
+private theorem dehom_cyclic (p : Form) :
+    dehom (cyclic p) = MvPolynomial.aeval ![-1, 1 + X] p := by
+  let f : Fin 2 → Form := ![-MvPolynomial.X 1, MvPolynomial.X 0 + MvPolynomial.X 1]
+  have hf : (fun i => dehom (f i)) = ![-1, 1+X] := by
+    funext i
+    fin_cases i <;> simp [dehom, f, add_comm]
+  change dehom (MvPolynomial.aeval f p) = _
+  rw [← AlgHom.comp_apply, MvPolynomial.comp_aeval]
+  exact congrArg (fun g : Fin 2 → ℤ[X] => MvPolynomial.aeval g p) hf
+
+private theorem dehom_cyclic_twice (p : Form) :
+    dehom (cyclic (cyclic p)) = MvPolynomial.aeval ![-(1 + X), X] p := by
+  rw [dehom_cyclic]
+  let f : Fin 2 → Form := ![-MvPolynomial.X 1, MvPolynomial.X 0 + MvPolynomial.X 1]
+  let t : Form →ₐ[ℤ] ℤ[X] := MvPolynomial.aeval ![-1, 1 + X]
+  change t (MvPolynomial.aeval f p) = _
+  rw [← AlgHom.comp_apply, MvPolynomial.comp_aeval]
+  have hf : (fun i => t (f i)) = ![-(1+X), X] := by
+    funext i
+    fin_cases i <;> simp [t, f]
+  exact congrArg (fun g : Fin 2 → ℤ[X] => MvPolynomial.aeval g p) hf
+
+private noncomputable def folded (r : ℕ) (p : Form) (i : Fin (r+1)) : ℤ :=
+  foldCoeff r i (dehom p)
+
+private theorem folded_action (r : ℕ) (p : Form) (hp : p.IsHomogeneous (2*r)) :
+    (quotientMatrix r * signMatrix r) *ᵥ folded r p = folded r (cycleSum p) := by
+  funext j
+  have h := quotientMatrix_sign_mulVec r (fun i => (dehom p).coeff i.val) j
+  have hf : foldVector r (fun i => (dehom p).coeff i.val) = folded r p :=
+    funext (foldVector_coeffs r (dehom p))
+  have hh : (dehom p).homogenize (2*r) = p :=
+    homogenize_eq_of_isHomogeneous hp rfl
+  rw [substitute_coeffs, substitute_coeffs, hh, hf, ← dehom_cyclic,
+    ← dehom_cyclic_twice, ← map_add] at h
+  exact h.symm
+
+private theorem cyclic_cube_X (i : Fin 2) : cyclic (cyclic (cyclic (MvPolynomial.X i))) =
+    -MvPolynomial.X i := by
+  fin_cases i <;> simp [cyclic]
+
+private noncomputable def formMonomial (r : ℕ) (j : Fin (r+1)) : Form :=
+  MvPolynomial.X 1 ^ (2*r-j.val) * MvPolynomial.X 0 ^ j.val
+
+private theorem formMonomial_homogeneous (r : ℕ) (j : Fin (r+1)) :
+    (formMonomial r j).IsHomogeneous (2*r) := by
+  unfold formMonomial
+  convert (MvPolynomial.isHomogeneous_X_pow (1 : Fin 2) (2*r-j.val)).mul
+    (MvPolynomial.isHomogeneous_X_pow (0 : Fin 2) j.val) using 1
+  omega
+
+private theorem formMonomial_cyclic_cube (r : ℕ) (j : Fin (r+1)) :
+    cyclic (cyclic (cyclic (formMonomial r j))) = formMonomial r j := by
+  unfold formMonomial
+  simp only [map_mul, map_pow, cyclic_cube_X]
+  rw [neg_pow, neg_pow]
+  have hsign : (-1 : Form) ^ (2*r-j.val) * (-1) ^ j.val = 1 := by
+    rw [← pow_add, show 2*r-j.val+j.val = 2*r by omega, pow_mul]
+    simp
+  calc
+    _ = ((-1 : Form) ^ (2*r-j.val) * (-1) ^ j.val) *
+        (MvPolynomial.X 1 ^ (2*r-j.val) * MvPolynomial.X 0 ^ j.val) := by ring
+    _ = _ := by rw [hsign, one_mul]
+
+private theorem cycleSum_square (p : Form) (h : cyclic (cyclic (cyclic p)) = p) :
+    cycleSum (cycleSum p) = cycleSum p + (p + p) := by
+  unfold cycleSum
+  simp only [map_add]
+  simp only [h]
+  abel
+
+private theorem folded_formMonomial (r : ℕ) (j : Fin (r+1)) :
+    folded r (formMonomial r j) = Pi.single j 1 := by
+  have he : dehom (formMonomial r j) = X ^ j.val := by
+    simp [dehom, formMonomial]
+  funext i
+  rw [folded, he, foldCoeff_apply, coeff_X_pow]
+  by_cases hi : i.val < r
+  · have hj : j.val ≤ r := Nat.le_of_lt_succ j.isLt
+    have hbig : 2*r-i.val ≠ j.val := by omega
+    rw [if_pos hi, coeff_X_pow, if_neg hbig, add_zero]
+    by_cases hij : i = j
+    · subst i
+      simp
+    · have hne : i.val ≠ j.val := fun h => hij (Fin.ext h)
+      simp [hij, hne]
+  · rw [if_neg hi, add_zero]
+    by_cases hij : i = j
+    · subst i
+      simp
+    · have hne : i.val ≠ j.val := fun h => hij (Fin.ext h)
+      simp [hij, hne]
+
+private theorem folded_add (r : ℕ) (p q : Form) :
+    folded r (p + q) = folded r p + folded r q := by
+  funext i
+  simp [folded]
+
+/-- The signed, transposed integer matrix obeys the quadratic identity. -/
+theorem quotient_sign_quadratic (r : ℕ) :
+    let D := quotientMatrix r * signMatrix r
+    D * D = D + (2 : ℤ) • (1 : Matrix (Fin (r+1)) (Fin (r+1)) ℤ) := by
+  dsimp only
+  apply Matrix.ext_of_mulVec_single
+  intro j
+  let D := quotientMatrix r * signMatrix r
+  let p := formMonomial r j
+  have hp := formMonomial_homogeneous r j
+  have hfold : folded r p = Pi.single j 1 := folded_formMonomial r j
+  change (D * D) *ᵥ Pi.single j 1 =
+    (D + (2 : ℤ) • (1 : Matrix (Fin (r+1)) (Fin (r+1)) ℤ)) *ᵥ Pi.single j 1
+  rw [← hfold, ← Matrix.mulVec_mulVec, folded_action r p hp,
+    folded_action r _ (cycleSum_homogeneous hp), cycleSum_square p (formMonomial_cyclic_cube r j),
+    folded_add, folded_add, Matrix.add_mulVec, folded_action r p hp,
+    Matrix.smul_mulVec, Matrix.one_mulVec, two_smul]
+
+/-- Multiplying the signed matrix by an integral matrix gives twice the identity. -/
+theorem quotient_sign_right_factor (r : ℕ) :
+    let D := quotientMatrix r * signMatrix r
+    D * (D - 1) = (2 : ℤ) • (1 : Matrix (Fin (r+1)) (Fin (r+1)) ℤ) := by
+  dsimp only
+  rw [mul_sub, mul_one, quotient_sign_quadratic]
+  abel
+
+/-- Every doubled integer vector is in the integral image of the signed matrix. -/
+theorem quotient_sign_image_contains_doubles (r : ℕ) (v : Fin (r+1) → ℤ) :
+    ∃ w : Fin (r+1) → ℤ, (quotientMatrix r * signMatrix r) *ᵥ w = (2 : ℤ) • v := by
+  refine ⟨((quotientMatrix r * signMatrix r) - 1) *ᵥ v, ?_⟩
+  rw [Matrix.mulVec_mulVec, quotient_sign_right_factor, Matrix.smul_mulVec, Matrix.one_mulVec]
+
+
+end SternDeterminant
+
 #print axioms SternDeterminant.amdeberhan
+#print axioms SternDeterminant.quotient_sign_image_contains_doubles
