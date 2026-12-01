@@ -4,6 +4,8 @@ Alexander Russell · [@AlexxRussell](https://github.com/AlexxRussell)
 
 Chris Sanders asked for a bounded positive sequence $r_i$ such that both $\{r_i\}$ and $\{r_i r_{i+1}\}$ are equidistributed in $[0,1]$. Here $\{x\}=x-\lfloor x\rfloor$. The following explicit construction has **$0<r_i<2$** for every $i$. [Original question and earlier approaches](https://mathoverflow.net/questions/510512/bounded-positive-sequence-where-the-fractional-parts-of-x-i-x-ix-i1-are)
 
+On 29 November 2026, GitHub contributor **max-otc** published an equivalent positive construction that explicitly answers this question. Their proof uses equally spaced values of the offset and varies the repetition count. The proof below spaces the products evenly and gives each pair the same repetition count within a stage. The standalone Lean file verifies the bounded positive sequence and both limiting distributions. The probability law and integer-sequence consequence are derived below. [Earlier construction by max-otc](https://github.com/lefttosolve2/open-math-agents/pull/90511) · [Complete Lean proof](PositiveEquidistribution.lean)
+
 ## Construction
 
 For each $m=1,2,3,\ldots$, visit the $m$ grid points $t=j/(m+1)$, $1\le j\le m$, in increasing order. At each point set $u=1-\sqrt{1-t}$ and append **$m$ copies of the pair $(u,2-u)$**. Concatenate the stages in order. Since $0<t<1$, we have $0<u<1<2-u<2$.
