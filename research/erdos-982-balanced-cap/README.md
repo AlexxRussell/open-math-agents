@@ -13,14 +13,14 @@ The SAT solver was used to find the initial refutation. Reproduction needs only 
 
 ## Reproduction
 
-From a Formal Conjectures checkout at `9097e2f90e66d2f6244209cb1c07f7120d17ec53` with its pinned Mathlib cache and Lean 4.33.1, run:
+Run the reproducer from a Formal Conjectures checkout at `9097e2f90e66d2f6244209cb1c07f7120d17ec53` with its pinned Mathlib cache and Lean 4.33.1.
 
 ```sh
 lake env python3 /path/to/erdos982-balanced-cap/reproduce.py \
   --oma /path/to/open-math-agents --work /path/to/new-audit-directory
 ```
 
-Use an Open Math Agents checkout containing commit `5eb1973eae6feb75ec6bbc6dce457d39b2b52078`. The reproducer checks the three imported reduction source hashes and compiles the dependencies from source. It writes the generated files, logs, and compiled modules in the requested work directory. The audit uses one Lean process at a time with a 6,144 MB allocator cap and an overall 1,800-second wall limit for the certificate verification.
+Use an Open Math Agents checkout containing commit `5eb1973eae6feb75ec6bbc6dce457d39b2b52078`. The reproducer checks the three reduction source hashes and rebuilds the dependencies with their pinned Lean options. Dependency builds run serially and default to an 8,192 MiB Lean allocator limit. Use `--dependency-memory-mib` to change that limit. The certificate audit runs one Lean process at a time with a 6,144 MiB allocator cap and an overall 1,800-second wall limit. Both phases write their outputs in the requested work directory.
 
 The proof is preserved as a modular research artifact. The Left to Solve submission for this target has a 512 KiB single-file limit. The current data and verification need multiple modules.
 
@@ -36,3 +36,10 @@ These measurements describe the local modular verification.
 - [Audit report](audit-report.json)
 - [Final Lean output](audit-output.txt)
 - [Interval verification log](audit-journal.txt)
+
+## Clean reproduction
+
+The corrected entry point rebuilt all 285 pinned dependencies in a new directory and produced the same exact axiom audit.
+It regenerated the same certificate data byte for byte. All 3,887 geometry clauses and 6,536 learned clauses passed again.
+The certificate phase took 1050.08 seconds with a peak child RSS of 6,509,461,504 bytes.
+[Clean reproduction report](clean-audit-report.json)

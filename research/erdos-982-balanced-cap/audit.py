@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import resource
 import subprocess
+import sys
 import time
 
 parser = ArgumentParser()
@@ -49,7 +50,8 @@ def note(message):
 
 def save():
     state['elapsed_seconds'] = round(time.monotonic()-started, 2)
-    state['peak_child_rss_bytes'] = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    peak = resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+    state['peak_child_rss_bytes'] = peak if sys.platform == 'darwin' else 1024 * peak
     temp = report_path.with_suffix('.tmp')
     temp.write_text(json.dumps(state, indent=2)+'\n')
     temp.replace(report_path)

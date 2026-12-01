@@ -24,25 +24,34 @@ parser.add_argument('--oma', type=Path, required=True, help='Open Math Agents ch
 parser.add_argument('--work', type=Path, required=True, help='new build directory')
 parser.add_argument('--input-chunk', type=int, default=24)
 parser.add_argument('--learned-chunk', type=int, default=256)
+parser.add_argument('--dependency-memory-mib', type=int, default=8192,
+                    help='Lean allocator limit for rebuilding the pinned dependencies')
 args = parser.parse_args()
 fc = Path.cwd()
 work = args.work.resolve()
 deps = work / 'dependencies'
-deps.mkdir(parents=True)
 rev = subprocess.check_output(['git', '-C', str(fc), 'rev-parse', 'HEAD'], text=True).strip()
 if rev != FC_REV:
     raise SystemExit(f'run from Formal Conjectures at {FC_REV}. Found {rev}')
+source_dirs = ['FormalConjectures', 'FormalConjecturesUtil', 'FormalConjecturesForMathlib',
+               'FormalConjecturesForMathlib.lean', 'FormalConjecturesUtil.lean', 'lake-manifest.json']
+if subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--', *source_dirs]).returncode:
+    raise SystemExit('use the pinned Formal Conjectures sources and dependency manifest')
 version = subprocess.check_output(['lean', '--version'], text=True)
 if not version.startswith('Lean (version 4.33.1,'):
     raise SystemExit('the audit needs Lean 4.33.1')
+deps.mkdir(parents=True)
 env = os.environ.copy()
 env['LEAN_PATH'] = os.pathsep.join((str(deps), env['LEAN_PATH']))
 seen = set()
 
 
-def compile_one(p, output, source_root):
+def compile_one(p, output, source_root, *, historical_reduction=False):
     output.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(['lean', '-M', '6144', '--root='+str(source_root),
+    implicit = 'true' if historical_reduction else 'false'
+    subprocess.run(['lean', '-M', str(args.dependency_memory_mib),
+                    '-Dpp.unicode.fun=true', f'-DautoImplicit={implicit}',
+                    f'-DrelaxedAutoImplicit={implicit}', '--root='+str(source_root),
                     '-o', str(output), str(p)], check=True, timeout=1200, env=env)
 
 
@@ -71,7 +80,7 @@ for key, digest in REDUCTIONS.items():
     lean_file.parent.mkdir(parents=True, exist_ok=True)
     lean_file.write_bytes(raw)
     print('building', pid, flush=True)
-    compile_one(lean_file, lean_file.with_suffix('.olean'), deps)
+    compile_one(lean_file, lean_file.with_suffix('.olean'), deps, historical_reduction=True)
 
 for name in ('RupLogic.lean', 'RupCore.lean', 'RupShared.lean'):
     shutil.copyfile(src / name, work / name)
