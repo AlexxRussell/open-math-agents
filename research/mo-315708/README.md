@@ -2,7 +2,7 @@
 
 Alexander Russell · [@AlexxRussell](https://github.com/AlexxRussell)
 
-A signed polynomial of degree nineteen has two multiplicatively independent roots generating one degree-fourteen field. This gives **$c(d)\le 1/14$ for every $d\ge 19$**. The exact minima through degree seventeen include $c(12)=1/10$ and $c(13)=c(14)=c(15)=c(16)=c(17)=1/12$. The question of a positive uniform lower bound remains open. [Original question by Vesselin Dimitrov](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials)
+A signed polynomial of degree eighteen has two multiplicatively independent roots generating one degree-fourteen field. This gives **$c(d)\le 1/14$ for every $d\ge 18$**. The exact minima through degree seventeen include $c(12)=1/10$ and $c(13)=c(14)=c(15)=c(16)=c(17)=1/12$. The question of a positive uniform lower bound remains open. [Original question by Vesselin Dimitrov](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials)
 
 For each $d$, let $\mathcal R_d$ be the roots of degree-$d$ integer polynomials with coefficients in $\{-1,0,1\}$. The quantity $c(d)$ is the minimum of
 
@@ -62,6 +62,7 @@ lean SharpDegreeEight.lean
 | 10 | $d\geq12$ | [Decic construction](ExactTwelve.md) | [LittlewoodBoundTen.lean](LittlewoodBoundTen.lean) |
 | 12 | $d\geq13$ | [Conjugate degree-twelve units](ExactThirteen.md) | [LittlewoodBoundTwelve.lean](LittlewoodBoundTwelve.lean) |
 | 12 | $d\geq17$ | [Units with different minimal polynomials](DegreeTwelvePair.md) | [Exact arithmetic](check_degree_twelve_pair.py) |
+| 14 | $d\geq18$ | [Degree-fourteen pair in degree eighteen](EighteenWitness.md) | [Lean witness and bound](LittlewoodBoundAtEighteen.lean) |
 | 14 | $d\geq19$ | [Degree-fourteen pair](DegreeFourteenPair.md) | [Lean witness](LittlewoodBoundFourteen.lean) |
 
 The linked arithmetic certificates run with the Python 3 standard library. The Lean witnesses were checked with Lean 4.33.1 and the project's pinned Mathlib.
