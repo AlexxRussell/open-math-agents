@@ -2,7 +2,7 @@
 
 Alexander Russell · [@AlexxRussell](https://github.com/AlexxRussell)
 
-A signed polynomial of degree nineteen has two multiplicatively independent roots generating one degree-fourteen field. This gives **$c(d)\le 1/14$ for every $d\ge 19$**. The exact minima through degree fourteen include $c(12)=1/10$ and $c(13)=c(14)=1/12$. The question of a positive uniform lower bound remains open. [Original question by Vesselin Dimitrov](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials)
+A signed polynomial of degree nineteen has two multiplicatively independent roots generating one degree-fourteen field. This gives **$c(d)\le 1/14$ for every $d\ge 19$**. The exact minima through degree fifteen include $c(12)=1/10$ and $c(13)=c(14)=c(15)=1/12$. The question of a positive uniform lower bound remains open. [Original question by Vesselin Dimitrov](https://mathoverflow.net/questions/315708/independence-of-number-fields-generated-by-roots-of-littlewood-polynomials)
 
 For each $d$, let $\mathcal R_d$ be the roots of degree-$d$ integer polynomials with coefficients in $\{-1,0,1\}$. The quantity $c(d)$ is the minimum of
 
@@ -25,6 +25,7 @@ over nonzero, multiplicatively independent $a,b\in\mathcal R_d$.
 | 12 | $1/10$ | [Decic pair and classification of degree-eleven and degree-twelve fields](ExactTwelve.md) |
 | 13 | $1/12$ | [Degree-twelve pair and classification of degree-thirteen fields](ExactThirteen.md) |
 | 14 | $1/12$ | [Classification of degree-thirteen and degree-fourteen fields](ExactFourteen.md) |
+| 15 | $1/12$ | [Classification of degree-thirteen through degree-fifteen fields](ExactFifteen.md) |
 
 For $d=1,2$ the admissible set is empty. Linear nonzero roots are $\pm1$. A signed quadratic with nonzero constant term has either roots of unity or roots in $\mathbb Q(\sqrt5)$, whose unit rank is one.
 
@@ -68,3 +69,5 @@ The linked arithmetic certificates run with the Python 3 standard library. The L
 Jensen's formula limits how many roots of a signed polynomial can have modulus larger than a fixed $R>1$, regardless of its degree. Two consequences rule out unbounded orders for root-of-unity twists of a fixed non-torsion unit and bound the field-degree ratio away from zero for a family of common radicals constructed from two fixed independent units. [Proofs of the two obstructions](Twists.md)
 
 An estimate for the height of a signed root depends only on its algebraic degree. Combined with the Amoroso–David product-height theorem, it proves there are only finitely many independent signed-root pairs generating the same field. It also gives finiteness when the two relative degrees in the joint field are both bounded. [Height inequality and finiteness proof](SignedFactorHeight.md)
+
+When the Galois group of the larger-degree generator acts doubly transitively, unequal degrees give ratio one. With equal degrees and a triply transitive action, the only possibilities are $1/r$, $1-1/r$ and $1$. Only finitely many independent signed-root pairs can give the first value. This proves a uniform positive bound for the triply transitive class. [Galois action and incidence proof](GaloisActions.md) · [Lean subset-counting lemma](SubsetOrbit.lean)
