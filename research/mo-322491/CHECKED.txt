@@ -1,0 +1,42 @@
+Clean local replay with Lean 4.33.1 and Formal Conjectures pin 9097e2f90e66d2f6244209cb1c07f7120d17ec53.
+Warnings in the imported historical modules are included.
+
+Checking OMAStatements/S_mo_322491
+modules/OMAStatements/S_mo_322491.lean:32:8: warning: declaration uses `sorry`
+Checking OMAReductions/R_mo_322491_R1
+modules/OMAReductions/R_mo_322491_R1.lean:63:4: warning: Unused tactic linter: `change _ = _ + _` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Checking GeneralGapTelescoping
+'GeneralGapTelescoping.summable_relative_gaps_sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking ExactHoheiselBridge
+'GeneralGapTelescoping.square_gap_leaf_of_hoheisel' depends on axioms: [propext, Classical.choice, Quot.sound]
+Checking HoheiselPart1
+modules/HoheiselPart1.lean:1236:8: warning: Unused tactic linter: `push_cast at h ⊢` does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+Checking HoheiselPart2
+Checking HoheiselPart3
+modules/HoheiselPart3.lean:1066:37: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+Checking HoheiselPart4
+modules/HoheiselPart4.lean:839:19: warning: Variable name `hT` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hT
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+Checking HoheiselPart5
+modules/HoheiselPart5.lean:155:15: warning: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+Checking HoheiselPart6
+Checking HoheiselPart7
+Try this:
+  [apply] ring_nf
+  
+  The `ring` tactic failed to close the goal. Use `ring_nf` to obtain a normal form.
+    
+  Note that `ring` works primarily in *commutative* rings. If you have a noncommutative ring, abelian group or module, consider using `noncomm_ring`, `abel` or `module` instead.
+Checking ExactPrimeSnakeSquareGap
+'exact_prime_snake_square_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+elapsed seconds: 195.38; peak child RSS bytes: 6221512704
